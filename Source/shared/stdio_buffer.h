@@ -34,10 +34,10 @@ EXTERNCPP void              ReadBufferi(readbufferdata *readbufferi);
 EXTERNCPP bufferstreamdata *GetSMVBuffer(char *file);
 EXTERNCPP bufferstreamdata *CopySMVBuffer(bufferstreamdata *stream_in);
 EXTERNCPP bufferstreamdata *AppendFileBuffer(bufferstreamdata *stream, char *file2);
-EXTERNCPP void              fclose_buffer(filedata *fileinfo);
-EXTERNCPP int               feof_buffer(filedata *fileinfo);
-EXTERNCPP char             *fgets_buffer(filedata *fileinfo, char *buffer, int size);
-EXTERNCPP void              rewind_buffer(filedata *fileinfo);
-EXTERNCPP filedata         *fopen_buffer(char *filename, char *mode, int nthreads, int use_multihread);
+EXTERNCPP void              fclose_txt_buffer(filedata *fileinfo);
+EXTERNCPP int               feof_txt_buffer(filedata *fileinfo);
+EXTERNCPP char             *fgets_txt_buffer(filedata *fileinfo, char *buffer, int size);
+EXTERNCPP void              rewind_txt_buffer(filedata *fileinfo);
+EXTERNCPP filedata         *fopen_txt_buffer(char *filename, char *mode, int nthreads, int use_multihread);
 
 #endif

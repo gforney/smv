@@ -264,7 +264,7 @@ int ReadSMV(char *smvfile){
 
     }
   }
-  fclose_buffer(streamsmv->fileinfo);
+  fclose_txt_buffer(streamsmv->fileinfo);
   FREEMEMORY(streamsmv);
   return 0;
 }

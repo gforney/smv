@@ -95,10 +95,10 @@ typedef struct {
 #define DATA_AT_START 0
 #define DATA_MAPPED 1
 
-#define FEOF(stream) feof_buffer(stream->fileinfo)
-#define FGETS(buffer, size, stream) fgets_buffer(stream->fileinfo, buffer, size)
-#define REWIND(stream) rewind_buffer(stream->fileinfo)
-#define FCLOSE(stream) fclose_buffer(stream->fileinfo)
+#define FEOF(stream) feof_txt_buffer(stream->fileinfo)
+#define FGETS(buffer, size, stream) fgets_txt_buffer(stream->fileinfo, buffer, size)
+#define REWIND(stream) rewind_txt_buffer(stream->fileinfo)
+#define FCLOSE(stream) fclose_txt_buffer(stream->fileinfo)
 
 #define BFILE bufferstreamdata
 

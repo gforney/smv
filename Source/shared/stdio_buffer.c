@@ -73,24 +73,24 @@ bufferstreamdata *GetSMVBuffer(char *file){
   NewMemory((void **)&stream, sizeof(bufferstreamdata));
   stream->fileinfo = NULL;
 
-  if(file!=NULL)stream->fileinfo = fopen_buffer(file, "r", 1, 0);
+  if(file!=NULL)stream->fileinfo = fopen_txt_buffer(file, "r", 1, 0);
   if(stream->fileinfo==NULL){
     FREEMEMORY(stream);
   }
   return stream;
 }
 
-/* ------------------ feof_buffer ------------------------ */
+/* ------------------ feof_txt_buffer ------------------------ */
 
-int feof_buffer(filedata *fileinfo){
+int feof_txt_buffer(filedata *fileinfo){
   if(fileinfo->mode==FILE_ASCII&&fileinfo->iline>=fileinfo->nlines)return 1;
   if(fileinfo->pos>=fileinfo->filesize)return 1;
   return 0;
 }
 
-/* ------------------ fgets_buffer ------------------------ */
+/* ------------------ fgets_txt_buffer ------------------------ */
 
-char *fgets_buffer(filedata *fileinfo,char *buffer,int size){
+char *fgets_txt_buffer(filedata *fileinfo,char *buffer,int size){
   char *file_buffer, *from, *to;
   int iline, i;
 
@@ -109,17 +109,17 @@ char *fgets_buffer(filedata *fileinfo,char *buffer,int size){
   return buffer;
 }
 
-/* ------------------ rewind_buffer ------------------------ */
+/* ------------------ rewind_txt_buffer ------------------------ */
 
-void rewind_buffer(filedata *fileinfo){
+void rewind_txt_buffer(filedata *fileinfo){
   if(fileinfo==NULL)return;
   fileinfo->iline = 0;
   fileinfo->pos   = 0;
 }
 
-/* ------------------ fclose_buffer ------------------------ */
+/* ------------------ fclose_txt_buffer ------------------------ */
 
-void fclose_buffer(filedata *fileinfo){
+void fclose_txt_buffer(filedata *fileinfo){
   char *buffer;
 
   if(fileinfo==NULL)return;
@@ -167,9 +167,9 @@ int ReadBuffer(char *filename, int filesize, char *buffer){
   return returnval;
 }
 
-/* ------------------ fopen_buffer ------------------------ */
+/* ------------------ fopen_txt_buffer ------------------------ */
 
-filedata *fopen_buffer(char *filename, char *mode, int nthreads, int use_multithread){
+filedata *fopen_txt_buffer(char *filename, char *mode, int nthreads, int use_multithread){
   FILE_SIZE i,filesize;
   filedata *fileinfo;
   char *buffer, **lines;

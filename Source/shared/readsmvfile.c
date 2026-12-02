@@ -1142,7 +1142,7 @@ void ReadSMVDynamic(smv_case *scase, char *file){
   int nplot3dinfo_old;
   bufferstreamdata streaminfo, *stream=&streaminfo;
 
-  stream->fileinfo = fopen_buffer(file,"r", 1, 0);
+  stream->fileinfo = fopen_txt_buffer(file,"r", 1, 0);
 
   nplot3dinfo_old=scase->nplot3dinfo;
 
@@ -4785,11 +4785,11 @@ int HaveSmoke3D(bufferstreamdata *stream){
       MatchSMV(buffer, "SMOKG3D") == 1 ||
       MatchSMV(buffer, "SMOKH3D") == 1
       ){
-      rewind_buffer(stream->fileinfo);
+      rewind_txt_buffer(stream->fileinfo);
       return 1;
       }
   }
-  rewind_buffer(stream->fileinfo);
+  rewind_txt_buffer(stream->fileinfo);
   return 0;
 }
 #endif
