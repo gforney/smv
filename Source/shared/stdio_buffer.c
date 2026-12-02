@@ -5,21 +5,6 @@
 #include "dmalloc.h"
 #include "string_util.h"
 
-/* ------------------ OutputFileBuffer ------------------------ */
-
-void OutputFileBuffer(filedata *fileinfo){
-  int i;
-
-  if(fileinfo==NULL)return;
-  for(i = 0; i<fileinfo->nlines; i++){
-    char *buffer;
-
-    buffer = fileinfo->lines[i];
-    if(buffer==NULL||strlen(buffer)==0)continue;
-    fprintf(stderr, "%s\n", buffer);
-  }
-}
-
 /* ------------------ AppendFileBuffer ------------------------ */
 
 bufferstreamdata *AppendFileBuffer(bufferstreamdata *stream, char *file){
@@ -95,21 +80,6 @@ bufferstreamdata *GetSMVBuffer(char *file){
   return stream;
 }
 
-/* ------------------ FOPEN_RB ------------------------ */
-
-bufferstreamdata *FOPEN_RB(char *file, int nthreads, int use_threads){
-  bufferstreamdata *stream;
-  filedata *fileinfo;
-
-  if(file==NULL)return NULL;
-  fileinfo = fopen_buffer(file, "rb", nthreads, use_threads);
-  if(fileinfo==NULL)return NULL;
-
-  NewMemory((void **)&stream, sizeof(bufferstreamdata));
-  stream->fileinfo = fileinfo;
-  return stream;
-}
-
 /* ------------------ feof_buffer ------------------------ */
 
 int feof_buffer(filedata *fileinfo){
@@ -156,59 +126,6 @@ void fclose_buffer(filedata *fileinfo){
   buffer = fileinfo->buffer;
   FREEMEMORY(buffer);
   FREEMEMORY(fileinfo);
-}
-
-/* ------------------ fseek_buffer ------------------------ */
-
-int fseek_buffer(filedata *stream, FILE_SIZE offset, int origin){
-  if(origin==SEEK_SET){
-    if(offset>stream->filesize)return 1;
-    stream->pos = offset;
-    return 0;
-  }
-  else if(origin==SEEK_CUR){
-    FILE_SIZE new_pos;
-
-    new_pos = stream->pos+offset;
-    if(new_pos>stream->filesize)return 1;
-    stream->pos = new_pos;
-    return 0;
-  }
-  else{
-    return 1;
-  }
-}
-
-/* ------------------ ftell_buffer ------------------------ */
-
-FILE_SIZE ftell_buffer(filedata *stream){
-  return stream->pos;
-}
-
-/* ------------------ fread_buffer ------------------------ */
-
-FILE_SIZE fread_buffer(void *ptr, FILE_SIZE size, FILE_SIZE count, filedata *stream){
-  FILE_SIZE next_pos, copy_count;
-
-  next_pos = stream->pos+count*size;
-  if(next_pos>stream->filesize)next_pos = stream->filesize;
-  copy_count = next_pos - stream->pos;
-  memcpy(ptr, stream->buffer+stream->pos, copy_count);
-  stream->pos += copy_count;
-  return copy_count/size;
-}
-
-/* ------------------ freadptr_buffer ------------------------ */
-
-FILE_SIZE freadptr_buffer(void **ptr, FILE_SIZE size, FILE_SIZE count, filedata *stream){
-  FILE_SIZE last_pos, copy_count;
-
-  last_pos = stream->pos+count*size;
-  if(last_pos>stream->filesize)last_pos = stream->filesize;
-  copy_count = last_pos - stream->pos;
-  *ptr = stream->buffer+stream->pos;
-  stream->pos += copy_count;
-  return copy_count/size;
 }
 
 /* ------------------ ReadBufferi ------------------------ */
