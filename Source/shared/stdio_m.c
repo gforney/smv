@@ -26,7 +26,7 @@ FILE_m *fopen_m(FILE_m *stream_m_in, char *file, char *mode){
   FILE_m *stream_m = NULL;
   FILE *stream;
   unsigned char *buffer;
-  char  *m_file;
+  char  *m_file=NULL;
   FILE_SIZE nbuffer;
 
   if(file==NULL||strlen(file)==0||mode==NULL)return NULL;
