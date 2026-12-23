@@ -8,14 +8,15 @@
 
 /* ------------------ GetFileBuffer ------------------------ */
 
-int GetFileBuffer(char *file, unsigned char *buffer, size_t nbuffer){
-  FILE *stream = NULL;
-
-  stream = FOPEN(file, "rb");
-  if(stream==NULL)return 0;
-  fseek(stream, 0, SEEK_SET);
-  fread(buffer, (size_t)1, (size_t)nbuffer, stream);
-  fclose(stream);
+int GetFileBuffer(char *file, unsigned char *buffer, FILE_SIZE offset, FILE_SIZE nbuffer){
+  if(nbuffer > offset){
+    FILE *stream = NULL;
+    stream = FOPEN(file, "rb");
+    if(stream==NULL)return 0;
+    fseek(stream, offset, SEEK_SET);
+    fread(buffer+offset, (FILE_SIZE)1, (FILE_SIZE)(nbuffer-offset), stream);
+    fclose(stream);
+  }
   return 1;
 }
 
@@ -28,22 +29,26 @@ FILE_m *fopen_m(FILE_m *stream_m_in, char *file, char *mode){
   char  *m_file;
   FILE_SIZE nbuffer;
 
-  if(file==NULL||strlen(file)==0||mode==NULL||strlen(mode)<2)return NULL;
+  if(file==NULL||strlen(file)==0||mode==NULL)return NULL;
   if(strcmp(mode, "rb")!=0&&strcmp(mode, "rbm")!=0)return NULL;
 
-  if(NewMemory((void **)&m_file, strlen(file)+1)==0){ // memory allocation failed so abort
-    return NULL;
+  if(stream_m_in == NULL){
+    // memory allocation failed so abort
+    if(NewMemory((void **)&m_file, strlen(file) + 1) == 0)return NULL;
+    if(NewMemory((void **)&stream_m, sizeof(FILE_m)) == 0){
+      FREEMEMORY(m_file);
+      return NULL;
+    }
+    stream_m->buffer = NULL;
+    stream_m->buffer_beg = NULL;
+    strcpy(m_file, file);
+    stream_m->file = m_file;
+    stream_m->stream = NULL;
+    stream_m->nbuffer = 0;
   }
-
-  if(NewMemory((void **)&stream_m, sizeof(FILE_m))==0){
-    FREEMEMORY(m_file);
-    return NULL;
+  else{
+    stream_m = stream_m_in;
   }
-  stream_m->buffer = NULL;
-  stream_m->buffer_beg = NULL;
-  strcpy(m_file, file);
-  stream_m->file = m_file;
-  stream_m->stream = NULL;
 
   if(strcmp(mode, "rb")==0){    // not mode rbm so use regular IO
     stream = FOPEN(file, "rb");
@@ -64,18 +69,26 @@ FILE_m *fopen_m(FILE_m *stream_m_in, char *file, char *mode){
     return NULL;
   }
 
-  if(NewMemory((void **)&buffer, nbuffer)==0){ // allocation of memory buffer failed so revert to regular IO
-    stream = FOPEN(file, "rb");
-    if(stream==NULL)return NULL;
-    stream_m->stream = stream;
-    return stream_m;
+  if(stream_m_in == NULL){
+// allocation of memory buffer failed so revert to regular IO
+    if(NewMemory((void **)&buffer, nbuffer)==0){
+      stream = FOPEN(file, "rb");
+      if(stream==NULL)return NULL;
+      stream_m->stream = stream;
+      return stream_m;
+    }
+  }
+  else{
+    buffer = stream_m->buffer;
+    ResizeMemory((void **)&buffer,nbuffer);
   }
 
-  if(GetFileBuffer(file, buffer, nbuffer)==0)return NULL;
+  if(GetFileBuffer(file, buffer, stream_m->nbuffer, nbuffer)==0)return NULL;
 
   stream_m->buffer     = buffer;
   stream_m->buffer_beg = buffer;
   stream_m->buffer_end = buffer+nbuffer;
+  stream_m->nbuffer    = nbuffer;
   stream_m->file       = m_file;
   stream_m->stream     = NULL;
   return stream_m;
