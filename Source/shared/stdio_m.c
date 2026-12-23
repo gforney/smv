@@ -21,7 +21,7 @@ int GetFileBuffer(char *file, unsigned char *buffer, size_t nbuffer){
 
 /* ------------------ fopen_m ------------------------ */
 
-FILE_m *fopen_m(char *file, char *mode){
+FILE_m *fopen_m(FILE_m *stream_m_in, char *file, char *mode){
   FILE_m *stream_m = NULL;
   FILE *stream;
   unsigned char *buffer;

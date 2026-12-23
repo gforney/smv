@@ -601,7 +601,7 @@ void GetPatchSizes1(FILE_m **stream, const char *patchfilename, unsigned char *b
     *error = 1;
     return;
   }
-  *stream = fopen_m((char *)patchfilename, "rb");
+  *stream = fopen_m(NULL, (char *)patchfilename, "rb");
   if(*stream == NULL){
     printf(" The boundary file , %s, failed to open\n", patchfilename);
     *error = 1;
