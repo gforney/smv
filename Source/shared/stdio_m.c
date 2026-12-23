@@ -8,12 +8,12 @@
 
 /* ------------------ GetFileBuffer ------------------------ */
 
-int GetFileBuffer(char *file, FILE_SIZE offset, unsigned char *buffer, size_t nbuffer){
+int GetFileBuffer(char *file, unsigned char *buffer, size_t nbuffer){
   FILE *stream = NULL;
 
   stream = FOPEN(file, "rb");
   if(stream==NULL)return 0;
-  fseek(stream, offset, SEEK_SET);
+  fseek(stream, 0, SEEK_SET);
   fread(buffer, (size_t)1, (size_t)nbuffer, stream);
   fclose(stream);
   return 1;
@@ -21,7 +21,7 @@ int GetFileBuffer(char *file, FILE_SIZE offset, unsigned char *buffer, size_t nb
 
 /* ------------------ fopen_m ------------------------ */
 
-FILE_m *fopen_mo(char *file, FILE_SIZE offset, FILE_SIZE size, char *mode){
+FILE_m *fopen_m(char *file, char *mode){
   FILE_m *stream_m = NULL;
   FILE *stream;
   unsigned char *buffer;
@@ -52,17 +52,11 @@ FILE_m *fopen_mo(char *file, FILE_SIZE offset, FILE_SIZE size, char *mode){
     return stream_m;
   }
 
-  if(size>0){
-    nbuffer = size;
-  }
-  else{
-    stream = FOPEN(file, "rb");
-    if(stream==NULL)return NULL;
-    fseek(stream, 0L, SEEK_END);
-    nbuffer = FTELL(stream);
-    offset = 0;
-    fclose(stream);
-  }
+  stream = FOPEN(file, "rb");
+  if(stream==NULL)return NULL;
+  fseek(stream, 0L, SEEK_END);
+  nbuffer = FTELL(stream);
+  fclose(stream);
 
   if(nbuffer<=0){            // file is empty so abort
     FREEMEMORY(stream_m);
@@ -77,7 +71,7 @@ FILE_m *fopen_mo(char *file, FILE_SIZE offset, FILE_SIZE size, char *mode){
     return stream_m;
   }
 
-  if(GetFileBuffer(file, offset, buffer, nbuffer)==0)return NULL;
+  if(GetFileBuffer(file, buffer, nbuffer)==0)return NULL;
 
   stream_m->buffer     = buffer;
   stream_m->buffer_beg = buffer;
@@ -85,12 +79,6 @@ FILE_m *fopen_mo(char *file, FILE_SIZE offset, FILE_SIZE size, char *mode){
   stream_m->file       = m_file;
   stream_m->stream     = NULL;
   return stream_m;
-}
-
-/* ------------------ fopen_m ------------------------ */
-
-FILE_m *fopen_m(char *file, char *mode){
-  return fopen_mo(file, 0, 0, mode);
 }
 
 /* ------------------ fopen_b ------------------------ */
