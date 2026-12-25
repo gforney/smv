@@ -31,7 +31,10 @@ unsigned char *GetFileBuffer(char *file, unsigned char *buffer, FILE_SIZE nbuffe
   FILE *stream = NULL;
 
   stream = FOPEN(file, "rb");
-  if(stream==NULL)return NULL;
+  if(stream == NULL){
+    FREEMEMORY(newbuffer);
+    return NULL;
+  }
   if(nbuffer>0)fseek(stream, nbuffer, SEEK_SET);
   fread(newbuffer+nbuffer, (FILE_SIZE)1, (FILE_SIZE)(nfilesize-nbuffer), stream);
   fclose(stream);
@@ -84,7 +87,11 @@ FILE_m *fopen_m(FILE_m *stream_m_in, char *file, char *mode){
   }
 
   buffer = GetFileBuffer(file, stream_m->buffer_loc , stream_m->nbuffer);
-  if(buffer == NULL)return NULL;
+  if(buffer == NULL){
+    FREEMEMORY(stream_m);
+    FREEMEMORY(m_file);
+    return NULL;
+  }
 
   stream_m->buffer_loc = buffer;
   stream_m->buffer_beg = buffer;
