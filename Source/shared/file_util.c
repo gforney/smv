@@ -191,76 +191,11 @@ void SetStdOut(FILE *stream){
 
 #define FILE_BUFFER 1000
 
-/* ------------------ CopyFile ------------------------ */
-
-void CopyFILE(char *destdir, char *file_in, char *file_out, int mode){
-  char buffer[FILE_BUFFER];
-  FILE *streamin=NULL, *streamout=NULL;
-  char *full_file_out=NULL;
-  size_t chars_in;
-
-  if(destdir==NULL||file_in==NULL)return;
-  streamin=FOPEN(file_in,"rb");
-  if(streamin==NULL)return;
-
-  full_file_out=NULL;
-  NewMemory((void **)&full_file_out,strlen(file_out)+strlen(destdir)+1+1);
-  strcpy(full_file_out,destdir);
-  if(destdir[strlen(destdir)-1]!=*dirseparator){
-    strcat(full_file_out,dirseparator);
-  }
-  strcat(full_file_out,file_out);
-
-  if(mode==REPLACE_FILE){
-    streamout=FOPEN(full_file_out,"wb");
-  }
-  else if(mode==APPEND_FILE){
-    streamout=FOPEN(full_file_out,"ab");
-  }
-  else{
-    assert(FFALSE);
-  }
-
-  if(streamout==NULL){
-    FREEMEMORY(full_file_out);
-    fclose(streamin);
-    return;
-  }
-  fprintf(stderr, "  Copying %s to %s\n",file_in,file_out);
-  for(;;){
-    int end_of_file;
-
-    end_of_file=0;
-    chars_in=fread(buffer,1,FILE_BUFFER,streamin);
-    if(chars_in!=FILE_BUFFER)end_of_file=1;
-    if(chars_in>0)fwrite(buffer,chars_in,1,streamout);
-    if(end_of_file==1)break;
-  }
-  FREEMEMORY(full_file_out);
-  fclose(streamin);
-  fclose(streamout);
-}
-
 /* ------------------ HaveProg ------------------------ */
 
 int HaveProg(char *prog){
   if(system(prog) == 0)return 1;
   return 0;
-}
-
-/* ------------------ SetDir ------------------------ */
-
-char *SetDir(char *argdir){
-  int lendir;
-  char *dir;
-
-  lendir=strlen(argdir);
-  NewMemory((void **)&dir,lendir+2);
-  strcpy(dir,argdir);
-  if(dir[lendir-1]!=dirseparator[0]){
-    strcat(dir,dirseparator);
-  }
-  return dir;
 }
 
 /* ------------------ GetBaseFileName ------------------------ */
@@ -345,109 +280,6 @@ unsigned int StreamCopy(FILE *stream_in, FILE *stream_out, int flag){
   return nchars;
 }
 
-/* ------------------ FileErase ------------------------ */
-
-void FileErase(char *file){
-  if(FileExistsOrig(file) == 1){
-    UNLINK(file);
-  }
-}
-
-/* ------------------ FileCopy ------------------------ */
-
-void FileCopy(char *file_in, char *file_out){
-  FILE *stream_in, *stream_out;
-  int c;
-
-  if(file_in == NULL || file_out == NULL)return;
-  stream_in = FOPEN(file_in, "rb");
-  if(stream_in == NULL)return;
-  stream_out = FOPEN(file_out, "wb");
-  if(stream_out == NULL){
-    fclose(stream_in);
-    return;
-  }
-
-  c = fgetc(stream_in);
-  while(c != EOF){
-    fputc(c, stream_out);
-    c = fgetc(stream_in);
-  }
-  fclose(stream_in);
-  fclose(stream_out);
-}
-
-  /* ------------------ FileCat ------------------------ */
-
-int FileCat(char *file_in1, char *file_in2, char *file_out){
-  char buffer[FILE_BUFFER];
-  FILE *stream_in1, *stream_in2, *stream_out;
-  int chars_in;
-
-  if(file_in1==NULL||file_in2==NULL)return -1;
-  if(file_out==NULL)return -2;
-
-  stream_in1=FOPEN(file_in1,"r");
-  if(stream_in1==NULL)return -1;
-
-  stream_in2=FOPEN(file_in2,"r");
-  if(stream_in2==NULL){
-    fclose(stream_in1);
-    return -1;
-  }
-
-  stream_out=FOPEN(file_out,"w");
-  if(stream_out==NULL){
-    fclose(stream_in1);
-    fclose(stream_in2);
-    return -2;
-  }
-
-  for(;;){
-    int end_of_file;
-
-    end_of_file=0;
-    chars_in=fread(buffer,1,FILE_BUFFER,stream_in1);
-    if(chars_in!=FILE_BUFFER)end_of_file=1;
-    if(chars_in>0)fwrite(buffer,chars_in,1,stream_out);
-    if(end_of_file==1)break;
-  }
-  fclose(stream_in1);
-
-  for(;;){
-    int end_of_file;
-
-    end_of_file=0;
-    chars_in=fread(buffer,1,FILE_BUFFER,stream_in2);
-    if(chars_in!=FILE_BUFFER)end_of_file=1;
-    if(chars_in>0)fwrite(buffer,chars_in,1,stream_out);
-    if(end_of_file==1)break;
-  }
-  fclose(stream_in2);
-  fclose(stream_out);
-  return 0;
-
-}
-
-/* ------------------ MakeOutFile ------------------------ */
-
-void MakeOutFile(char *outfile, char *destdir, char *file1, char *ext){
-  char filename_buffer[1024], *file1_noext;
-
-  TrimBack(file1);
-  strcpy(filename_buffer,TrimFront(file1));
-  file1_noext=strstr(filename_buffer,ext);
-  strcpy(outfile,"");
-  if(file1_noext==NULL)return;
-  file1_noext[0]='\0';
-  if(destdir!=NULL){
-    strcpy(outfile,destdir);
-  }
-  strcat(outfile,filename_buffer);
-  strcat(outfile,"_diff");
-  strcat(outfile,ext);
-}
-
 /* ------------------ Writable ------------------------ */
 
 int Writable(char *dir){
@@ -481,33 +313,6 @@ int Writable(char *dir){
     return YES;
   }
 #endif
-}
-
-/* ------------------ IfFirstLineBlank ------------------------ */
-
-int IfFirstLineBlank(char *file){
-
-  // returns 1 if first line of file is blank
-
-  STRUCTSTAT statbuff1;
-  int statfile1;
-  FILE *stream = NULL;
-  char buffer[255], *buffptr;
-
-  if(file==NULL)return 1;
-
-  statfile1 = STAT(file, &statbuff1);
-  if(statfile1!=0)return 1;
-
-  stream = FOPEN(file, "r");
-  if(stream==NULL||fgets(buffer, 255, stream)==NULL){
-    if(stream!=NULL)fclose(stream);
-    return 1;
-  }
-  fclose(stream);
-  buffptr = TrimFrontBack(buffer);
-  if(strlen(buffptr)==0)return 1;
-  return 0;
 }
 
 /* ------------------ IsFileNewer ------------------------ */
@@ -635,76 +440,6 @@ mtfiledata *SetMtFileInfo(char *file, unsigned char *buffer, FILE_SIZE file_offs
   return mtfileinfo;
 }
 
-/* ------------------ MakeFile ------------------------ */
-
-#define BUFFERSIZE 1000000
-int MakeFile(char *file, int size){
-  unsigned char *buffer;
-  FILE *stream;
-  int i;
-
-  if(file == NULL || strlen(file) == 0)return 0;
-  stream = FOPEN(file, "w");
-  if(stream == NULL)return 0;
-
-  NewMemory((void **)&buffer, BUFFERSIZE);
-  for(i = 0; i < BUFFERSIZE; i++){
-    buffer[i] = i % 255;
-  }
-  for(i = 0; i < size; i++){
-    fwrite(buffer, 1, BUFFERSIZE, stream);
-  }
-  fclose(stream);
-
-  FREEMEMORY(buffer);
-  return 1;
-}
-
-/* ------------------ fread_p ------------------------ */
-
-FILE_SIZE fread_p(char *file, unsigned char *buffer, FILE_SIZE offset, FILE_SIZE nchars, int nthreads){
-  FILE_SIZE chars_read;
-  mtfiledata *mtfileinfo;
-
-  mtfileinfo = SetMtFileInfo(file, buffer, offset, nchars, nthreads);
-  if(nthreads == 1){
-    FILE *stream;
-
-    stream = FOPEN(file, "rb");
-    if(stream == NULL)return 0;
-    chars_read = fread(buffer, 1, mtfileinfo->file_size, stream);
-    fclose(stream);
-  }
-#ifdef pp_THREAD
-  else{
-    threaderdata *read_threads=NULL;
-    int use_read_threads=1, serial_override = 0;
-
-    ThreadInit(&read_threads, nthreads, use_read_threads, serial_override, fread_mt);
-    ThreadRuni(read_threads, (unsigned char *)mtfileinfo, sizeof(mtfiledata));
-    ThreadJoin(&read_threads);
-    chars_read = 0;
-    for(int i = 0; i < nthreads; i++){
-      chars_read += mtfileinfo[i].chars_read;
-    }
-  }
-#else
-  else{
-    int i;
-
-    chars_read = 0;
-    for(i = 0; i < nthreads; i++){
-      mtfiledata *mti;
-
-      mti = mtfileinfo + i;
-      fread_mt(mti);
-      chars_read += mti->chars_read;
-    }
-  }
-#endif
-  return chars_read;
-}
-
 /* ------------------ PrintTime ------------------------ */
 
 void PrintTime(const char *filepath, int line, float *timer, const char *label, int stop_flag){
@@ -759,72 +494,6 @@ void FreeBufferInfo(bufferdata *bufferinfo){
   FREEMEMORY(bufferinfo->buffer);
   FREEMEMORY(bufferinfo->options);
   FREEMEMORY(bufferinfo);
-}
-
-/* ------------------ File2Buffer ------------------------ */
-
-bufferdata *File2Buffer(char *file, char *size_file, int *options, bufferdata *bufferinfo,  FILE_SIZE *nreadptr){
-  FILE_SIZE nfile=0, offset_buffer = 0, offset_file = 0, nread_actual, nread_try;
-
-  *nreadptr = 0;
-  if(file==NULL || strlen(file)==0 || FileExistsOrig(file) == 0)return NULL;
-
-  INIT_PRINT_TIMER(timer_file2buffer);
-  if(bufferinfo == NULL){ // read entire file
-    bufferinfo     = InitBufferData(file, size_file, options);
-    offset_file    = 0;
-    offset_buffer  = 0;
-    nread_try      = bufferinfo->nbuffer;
-  }
-  else{ // read in part of file that was not read in previously
-    unsigned char *buffer;
-
-    buffer  = bufferinfo->buffer;
-    nfile   = GetFileSizeSMV(file);
-    if(nfile == 0){
-      FreeBufferInfo(bufferinfo);
-      *nreadptr = 0;
-      return NULL;
-    }
-    if(buffer!=NULL&&nfile == bufferinfo->nfile){ // file hasn't changed so nothing more to read in
-      PRINT_TIMER(timer_file2buffer, "File2Buffer");
-      *nreadptr = 0;
-      return bufferinfo;
-    }
-    if(buffer == NULL){
-      NewMemory((void **)&buffer, nfile*sizeof(unsigned char));
-      offset_file   = 0;
-      offset_buffer = 0;
-    }
-    else{
-      ResizeMemory((void **)&buffer, nfile);
-      offset_file   = bufferinfo->nfile;
-      offset_buffer = bufferinfo->nfile;
-    }
-    bufferinfo->buffer  = buffer;
-    nread_try           = nfile - offset_file;
-    bufferinfo->nbuffer = nfile;
-  }
-//  nread = fread_p(file, buffer, offset, delta, nthreads);
-
-  FILE *stream;
-  stream = FOPEN(file, "rb");
-
-  if(stream == NULL){
-    FreeBufferInfo(bufferinfo);
-    return NULL;
-  }
-  if(offset_file!=0)fseek(stream, offset_file, SEEK_SET);
-  nread_actual = fread(bufferinfo->buffer+offset_buffer, 1, nread_try, stream);
-  fclose(stream);
-  if(nread_actual != nread_try){
-    FreeBufferInfo(bufferinfo);
-    return NULL;
-  }
-  bufferinfo->nfile = nfile;
-  PRINT_TIMER(timer_file2buffer, "File2Buffer");
-  *nreadptr = nread_actual;
-  return bufferinfo;
 }
 
 /* ------------------ FileExistsOrig ------------------------ */
@@ -915,27 +584,6 @@ FILE *fopen_indir(char *dir, char *file, char *mode){
     FREEMEMORY(filebuffer);
   }
   return stream;
-}
-
-/* ------------------ GetScratchFilename ------------------------ */
-
-char *GetScratchFilename(char *file){
-  char *smokeview_scratchdir = GetUserConfigDir();
-  char *fullfile;
-
-  if(smokeview_scratchdir!=NULL){
-    int len;
-
-    len = strlen(file) + strlen(smokeview_scratchdir) + 2;
-      NewMemory((void **)&fullfile,len);
-      strcpy(fullfile, smokeview_scratchdir);
-      strcat(fullfile, dirseparator);
-      strcat(fullfile, file);
-  }
-  else{
-    fullfile = file;
-  }
-  return fullfile;
 }
 
 /* ------------------ fopen_2dir_scratch ------------------------ */
@@ -1231,7 +879,7 @@ int MakeFileList(const char *path, char *filter, int maxfiles, int sort_files, f
 
 /* ------------------ GetFileSizeLabel ------------------------ */
 
-void GetFileSizeLabel(int size, char *sizelabel){
+char *GetFloatFileSizeLabel(float size, char *sizelabel){
   int leftsize,rightsize;
 
 #define sizeGB   1000000000
@@ -1240,47 +888,6 @@ void GetFileSizeLabel(int size, char *sizelabel){
 #define sizeMB     1000000
 #define size100KB    100000
 #define size10KB      10000
-
-  if(size>=sizeGB){
-    size/=size10MB;
-    leftsize=size/100;
-    rightsize=size-100*leftsize;
-    sprintf(sizelabel,"%i.%02i GB",leftsize,rightsize);
-  }
-  else if(size>=size100MB&&size<sizeGB){
-    size/=sizeMB;
-    leftsize=size;
-    sprintf(sizelabel,"%i MB",leftsize);
-  }
-  else if(size>=size10MB&&size<size100MB){
-    size/=size100KB;
-    leftsize=size/10;
-    rightsize=size-10*leftsize;
-    sprintf(sizelabel,"%i.%i MB",leftsize,rightsize);
-  }
-  else if(size>=sizeMB&&size<size10MB){
-    size/=size10KB;
-    leftsize=size/100;
-    rightsize=size-100*leftsize;
-    sprintf(sizelabel,"%i.%02i MB",leftsize,rightsize);
-  }
-  else if(size>=size100KB&&size<sizeMB){
-    size/=1000;
-    leftsize=size;
-    sprintf(sizelabel,"%i KB",leftsize);
-  }
-  else{
-    size/=10;
-    leftsize=size/100;
-    rightsize=size-100*leftsize;
-    sprintf(sizelabel,"%i.%02i KB",leftsize,rightsize);
-  }
-}
-
-/* ------------------ GetFloatFileSizeLabel ------------------------ */
-
-char *GetFloatFileSizeLabel(float size, char *sizelabel){
-  int leftsize, rightsize;
 
   if(size>=sizeGB){
     size /= size10MB;
@@ -1594,26 +1201,6 @@ char *GetUserColorbarDirPath(void){
   return GetUserConfigSubPath("colorbars");
 }
 
-/* ------------------ GetSmokeviewHtmlPath ------------------------ */
-
-char *GetSmokeviewHtmlPath(void){
-  return GetSmvRootSubPath("smokeview.html");
-}
-
-/* ------------------ GetSmokeviewHtmlVrPath ------------------------ */
-
-// TODO: This is currently unused
-char *GetSmokeviewHtmlVrPath(void){
-  return GetSmvRootSubPath("smokeview_vr.html");
-}
-
-/* ------------------ GetSmvScreenIni ------------------------ */
-
-// TODO: This is currently unused
-char *GetSmvScreenIni(void){
-  return GetSmvRootSubPath("smv_screen.ini");
-}
-
 /* ------------------ GetSmvRootFile ----------------------- */
 
 char *GetSmvRootFile(const char *path){
@@ -1629,15 +1216,6 @@ char *GetSmvUserDir(void){
   char *home_path = GetHomeDir();
   char *result = CombinePaths(home_path, ".smokeview");
   FREEMEMORY(home_path);
-  return result;
-}
-
-/* ------------------ GetSmvUserFile ----------------------- */
-
-char *GetSmvUserFile(const char *path){
-  char *user_path = GetSmvUserDir();
-  char *result = CombinePaths(user_path, path);
-  FREEMEMORY(user_path);
   return result;
 }
 
@@ -1704,24 +1282,6 @@ char *GetZoneFileName(char *bufptr){
     filename=NULL;
   }
   return filename;
-}
-
-/* ------------------ FileModtime ------------------------ */
-
-time_t FileModtime(char *filename){
-
-// returns the modification time of the file named filename
-
-  STRUCTSTAT statbuffer;
-  time_t return_val;
-  int statfile;
-
-  return_val=0;
-  if(filename==NULL)return return_val;
-  statfile=STAT(filename,&statbuffer);
-  if(statfile!=0)return return_val;
-  return_val = statbuffer.st_mtime;
-  return return_val;
 }
 
 /* ------------------ Which ------------------------ */

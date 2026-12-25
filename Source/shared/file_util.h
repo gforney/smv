@@ -141,12 +141,8 @@ int FileExistsOrig(char *filename);
 #include "string_util.h"
 
 // vvvvvvvvvvvvvvvvvvvvvvvv headers vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
-EXTERNCPP int MakeFile(char *file, int size);
 EXTERNCPP void FreeBufferInfo(bufferdata *bufferinfoptr);
 EXTERNCPP bufferdata *InitBufferData(char *file, char *size_file, int *options);
-EXTERNCPP bufferdata *File2Buffer(char *file, char *size_file, int *options, bufferdata *bufferinfo, FILE_SIZE *nreadptr);
-EXTERNCPP FILE_SIZE fread_p(char *file, unsigned char *buffer, FILE_SIZE offset, FILE_SIZE nchars, int nthreads);
-EXTERNCPP void FileErase(char *file);
 EXTERNCPP FILE *FOPEN(const char *file, const char *mode);
 EXTERNCPP int MKDIR(const char *file);
 EXTERNCPP int ACCESS(const char *file, int mode);
@@ -162,21 +158,13 @@ EXTERNCPP void TestWrite(char *scratchdir, char **fileptr);
 EXTERNCPP int FFLUSH(void);
 EXTERNCPP int PRINTF(const char *format, ...);
 EXTERNCPP void SetStdOut(FILE *stream);
-EXTERNCPP void GetFileSizeLabel(int size, char *sizelabel);
 EXTERNCPP char *GetFloatFileSizeLabel(float size, char *sizelabel);
-EXTERNCPP void CopyFILE(char *destdir, char *filein, char *fileout, int mode);
-EXTERNCPP int IfFirstLineBlank(char *file);
 EXTERNCPP int HaveProg(char *prog);
-EXTERNCPP int FileCat(char *file_in1, char *file_in2, char *file_out);
 EXTERNCPP unsigned int StreamCopy(FILE *stream_in, FILE *stream_out, int flag);
-EXTERNCPP void FileCopy(char *file_in, char *file_out);
-EXTERNCPP void MakeOutFile(char *outfile, char *destdir, char *file1,
-                           char *ext);
 EXTERNCPP void FullFile(char *fileout, char *dir, char *file);
 EXTERNCPP char *GetFileName(char *temp_dir, char *file, int force_in_temp_dir);
 EXTERNCPP char *GetBaseFileName(char *buffer, const char *file);
 
-EXTERNCPP char *SetDir(char *argdir);
 EXTERNCPP int GetFileInfo(char *filename, char *sourcedir, FILE_SIZE *filesize);
 EXTERNCPP char *GetZoneFileName(char *buffer);
 EXTERNCPP int Writable(char *dir);
@@ -194,7 +182,6 @@ EXTERNCPP int MakeFileList(const char *path, char *filter, int maxfiles,
                            int sort_files, filelistdata **filelist, int mode);
 EXTERNCPP char *Which(char *progname, char **fullprognameptr);
 EXTERNCPP FILE_SIZE GetFileSizeSMV(const char *filename);
-EXTERNCPP time_t FileModtime(char *filename);
 EXTERNCPP int IsFileNewer(char *file1, char *file2);
 /**
  * @brief Get the path of the running executable. This always returns the path
@@ -250,7 +237,6 @@ EXTERNCPP char *CombinePaths(const char *path_a, const char *path_b);
  */
 EXTERNCPP char *GetSmvRootFile(const char *path);
 EXTERNCPP char *GetSmvUserDir(void);
-EXTERNCPP char *GetSmvUserFile(const char *path);
 /**
  * @brief Get the path of the smokeview config directory. This is generally in a
  * directory called ".smokeview" within the users home directory. E.g.,
@@ -269,9 +255,7 @@ EXTERNCPP char *GetHomeDir(void);
  * (including hitting the maximum buffer size).
  */
 EXTERNCPP char *GetUserConfigSubPath(const char *subdir);
-EXTERNCPP char *GetScratchFilename(char *file);
 EXTERNCPP char *GetUserColorbarDirPath(void);
-EXTERNCPP char *GetSmokeviewHtmlPath(void);
 EXTERNCPP void PrintTime(const char *tag, int line, float *timer,
                          const char *label, int stop_flag);
 
