@@ -426,7 +426,7 @@ void GetFileSizes(void){
 
       smoke3di = global_scase.smoke3dcoll.smoke3dinfo+i;
 
-      file_size = GetFileSize(smoke3di->reg_file);
+      file_size = GetFileSizeSMV(smoke3di->reg_file);
 
       if(smoke3di->type==SOOT_index){
         soot += file_size;
@@ -458,7 +458,7 @@ void GetFileSizes(void){
       FILE_SIZE file_size;
 
       parti = global_scase.partinfo+i;
-      file_size = GetFileSize(parti->file);
+      file_size = GetFileSizeSMV(parti->file);
       part += file_size;
     }
     printf("particle files: %s\n", GetFloatFileSizeLabel(part, label));
@@ -480,7 +480,7 @@ void GetFileSizes(void){
       FILE_SIZE file_size;
 
       patchi = patchlist[i];
-      file_size = GetFileSize(patchi->reg_file);
+      file_size = GetFileSizeSMV(patchi->reg_file);
 
       if(i>0)patchim1 = patchlist[i-1];
       if(i==0||strcmp(patchim1->label.longlabel, patchi->label.longlabel)==0){
@@ -4027,7 +4027,7 @@ void LoadParticleMenu(int value){
         partdata *parti;
 
         parti = global_scase.partinfo + i;
-        total_size += GetFileSize(parti->reg_file);
+        total_size += GetFileSizeSMV(parti->reg_file);
       }
       if(total_size > 1000000000){
         PRINTF("%.1f GB\n", (float)total_size / 1000000000.);
@@ -4533,7 +4533,7 @@ void LoadSmoke3DMenu(int value){
 
           smoke3di = global_scase.smoke3dcoll.smoke3dinfo + i;
           if(smoke3di->type == ii){
-            total_size += GetFileSize(smoke3di->reg_file);
+            total_size += GetFileSizeSMV(smoke3di->reg_file);
             smoke_type = smoke3di->label.longlabel;
           }
         }

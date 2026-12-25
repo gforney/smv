@@ -3052,7 +3052,7 @@ FILE_SIZE ReadSlice(const char *file, int ifile, int time_frame, float *time_val
       }
       else{
         if(time_frame==ALL_FRAMES){
-          sd->ntimes = (FILE_SIZE)(GetFileSize(file)-headersize)/framesize;
+          sd->ntimes = (FILE_SIZE)(GetFileSizeSMV(file)-headersize)/framesize;
           if(tload_step>1)sd->ntimes /= tload_step;
         }
       }

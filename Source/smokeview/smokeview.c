@@ -240,7 +240,7 @@ int IsFDSRunning(FILE_SIZE *last_size){
   FILE_SIZE file_size;
 
   char *stepcsv_filename = CasePathStepCsv(&global_scase);
-  file_size = GetFileSize(stepcsv_filename);
+  file_size = GetFileSizeSMV(stepcsv_filename);
   FREEMEMORY(stepcsv_filename);
   if(file_size != *last_size){
     *last_size = file_size;

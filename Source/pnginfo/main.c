@@ -198,7 +198,7 @@ int main(int argc, char **argv){
       printf("***error: file %s could not be opened\n", encode_file);
       return 1;
     }
-    nencode_file = GetFileSize(encode_file);
+    nencode_file = GetFileSizeSMV(encode_file);
     if(nencode_file <= 0){
       printf("***error: file %s is empty\n",encode_file);
       fclose(stream_encode_file);

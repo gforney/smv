@@ -181,7 +181,7 @@ EXTERNCPP int GetFileListSize(const char *path, char *filter, int mode);
 EXTERNCPP int MakeFileList(const char *path, char *filter, int maxfiles,
                            int sort_files, filelistdata **filelist, int mode);
 EXTERNCPP char *Which(char *progname, char **fullprognameptr);
-EXTERNCPP FILE_SIZE GetFileSize(const char *filename);
+EXTERNCPP FILE_SIZE GetFileSizeSMV(const char *filename);
 EXTERNCPP int IsFileNewer(char *file1, char *file2);
 /**
  * @brief Get the path of the running executable. This always returns the path

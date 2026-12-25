@@ -357,11 +357,12 @@ int GetFileInfo(char *filename, char *source_dir, FILE_SIZE *filesize){
 
 /* ------------------ GetFileSizeSMV ------------------------ */
 
-FILE_SIZE GetFileSize(const char *filename){
+FILE_SIZE GetFileSizeSMV(const char *filename){
   STRUCTSTAT statbuffer;
   int statfile;
-  FILE_SIZE return_val = 0;
+  FILE_SIZE return_val;
 
+  return_val=0;
   if(filename==NULL)return return_val;
   statfile=STAT(filename,&statbuffer);
   if(statfile!=0)return return_val;
@@ -478,7 +479,7 @@ bufferdata *InitBufferData(char *file, char *size_file, int *options){
     memcpy(optionsptr, options, (options[0]+1)*sizeof(int));
     buffinfo->options = optionsptr;
   }
-  nbuffer = GetFileSize(file);
+  nbuffer = GetFileSizeSMV(file);
   NewMemory((void **)&buffer, nbuffer);
   buffinfo->buffer   = buffer;
   buffinfo->nbuffer  = nbuffer;
