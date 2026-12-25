@@ -181,7 +181,7 @@ filedata *fopen_txt_buffer(char *filename, char *mode, int nthreads, int use_mul
   if(strcmp(mode, "r")!=0 && strcmp(mode, "rb")!=0)return NULL;
 
   if(FILE_EXISTS(filename)==NO)return NULL;
-  filesize = GetFileSizeSMV(filename);
+  filesize = GetFileSize(filename);
   if(filesize==0)return NULL;
 
   if(NewMemory((void **)&buffer, filesize+1)==0)return NULL;

@@ -471,7 +471,7 @@ FILE_SIZE ReadCSVFile(smv_case *scase, csvfiledata *csvfi, int flag){
   fclose(stream);
 
   FILE_SIZE file_size;
-  file_size = GetFileSizeSMV(csvfi->file);
+  file_size = GetFileSize(csvfi->file);
   return file_size;
 }
 
@@ -3238,7 +3238,7 @@ int ParsePRT5Process(smv_case *scase, bufferstreamdata *stream, char *buffer, in
   parti->bound_file = PARTBUFFER(len+4+1);
   parti->size_file  = PARTBUFFER(len+3+1);
   STRCPY(parti->reg_file, bufferptr);
-  parti->reg_file_size = GetFileSizeSMV(parti->reg_file);
+  parti->reg_file_size = GetFileSize(parti->reg_file);
 
   STRCPY(parti->bound_file, bufferptr);
   STRCAT(parti->bound_file, ".bnd");

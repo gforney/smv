@@ -5323,7 +5323,7 @@ FILE_SIZE ReadDeviceData(char *file, int filetype, int loadstatus){
 
   FILE_SIZE file_size;
 
-  file_size = GetFileSizeSMV(file);
+  file_size = GetFileSize(file);
 
   NewMemory((void **)&buffer,      buffer_len);
   NewMemory((void **)&buffer2,     buffer_len);

@@ -2010,7 +2010,7 @@ int GetGeomDataSizeFixed(patchdata *patchi, int *nvars, int time_frame, int *geo
   int i;
 
   *error = 0;
-  file_size = GetFileSizeSMV(patchi->reg_file);
+  file_size = GetFileSize(patchi->reg_file);
   if(max_buffer_size!=NULL)*max_buffer_size = 0;
   if(file_size == 0)return 0;
 
@@ -2132,7 +2132,7 @@ FILE_SIZE GetGeomData(patchdata *patchi, char *filename, int load_flag, int ntim
   *error = 1;
   if(filename==NULL)return 0;
   stream = fopen_b(filename, NULL, 0, "rb");
-  file_size = GetFileSizeSMV(filename);
+  file_size = GetFileSize(filename);
   if(stream == NULL){
     printf(" The boundary file %s failed to open\n", filename);
     return 0;

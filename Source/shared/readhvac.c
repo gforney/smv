@@ -610,7 +610,7 @@ int ReadHVACData0(hvacdatacollection *hvaccoll, int flag,
   frame_size = 4 + 4 + 4;             // time
   frame_size += n_nodes * (4 + 4 * n_node_vars + 4); // node data
   frame_size += n_ducts * (4 + 4 * n_duct_vars + 4); // duct data
-  *file_size = GetFileSizeSMV(hvaccoll->hvacductvalsinfo->file);
+  *file_size = GetFileSize(hvaccoll->hvacductvalsinfo->file);
   nframes = (*file_size - header_size) / frame_size;
 
   NewMemory((void **)&duct_ncells, n_ducts * sizeof(int));

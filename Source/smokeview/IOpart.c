@@ -1232,7 +1232,7 @@ void GetPartData(partdata *parti, int nf_all_arg, FILE_SIZE *file_size_arg){
     parti->stream = NULL;
   }
   stream = fopen_m(NULL, parti->reg_file, "rbm");
-  *file_size_arg = GetFileSizeSMV(parti->reg_file);
+  *file_size_arg = GetFileSize(parti->reg_file);
   parti->stream = stream;
   if(stream==NULL)return;
 

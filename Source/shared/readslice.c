@@ -414,7 +414,7 @@ int GetNSliceFrames(char *file, float *stime_min, float *stime_max){
   int is1, is2, js1, js2, ks1, ks2, error;
 
   int header_size = 3*(4+30+4)+4+6*4+4;
-  FILE_SIZE file_size = GetFileSizeSMV(file);
+  FILE_SIZE file_size = GetFileSize(file);
 
   GetSliceFileHeader(file, &is1, &is2, &js1, &js2, &ks1, &ks2, &error);
   int frame_size = 12;

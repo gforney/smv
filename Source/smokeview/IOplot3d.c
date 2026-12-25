@@ -372,7 +372,7 @@ FILE_SIZE ReadPlot3D(char *file, int ifile, int flag, int *errorcode){
      return 0;
   }
 
-  file_size= GetFileSizeSMV(file);
+  file_size= GetFileSize(file);
   PRINTF("\nLoading %s\n", file);
   START_TIMER(read_time);
   float qmin[6], qmax[6], *qminptr=NULL, *qmaxptr=NULL;
