@@ -233,34 +233,6 @@ int fseek_m(FILE_m *stream_m, long int offset, int whence){
   return return_val;
 }
 
-/* ------------------ fseek_m_long ------------------------ */
-
-int fseek_m_long(FILE_m *stream_m, long long offset, int whence){
-  int return_val = PASS_m;
-
-  if(stream_m->stream == NULL){
-    switch(whence){
-    case SEEK_SET:
-      stream_m->buffer_loc = stream_m->buffer_beg + offset;
-      break;
-    case SEEK_CUR:
-      stream_m->buffer_loc += offset;
-      break;
-    case SEEK_END:
-      stream_m->buffer_loc = stream_m->buffer_end + offset;
-      break;
-    default:
-      assert(FFALSE);
-      break;
-    }
-    if(stream_m->buffer_loc - stream_m->buffer_beg < 0 || stream_m->buffer_loc - stream_m->buffer_end >= 0)return_val = FAIL_m;
-  }
-  else{
-    return_val = fseek(stream_m->stream, offset, whence);
-  }
-  return return_val;
-}
-
 /* ------------------ ftell_m ------------------------ */
 
 long int ftell_m(FILE_m *stream_m){
@@ -285,40 +257,4 @@ void rewind_m(FILE_m *stream_m){
   else{
     rewind(stream_m->stream);
   }
-}
-
-/* ------------------ fgets_m ------------------------ */
-
-char *fgets_m(char *str, int num, FILE_m *stream_m){
-  char *str_base=str;
-  int i;
-
-  if(stream_m->stream!=NULL)return fgets(str, num, stream_m->stream);  // use regular io routine
-  if(stream_m->buffer_loc -stream_m->buffer_end>=0)return NULL;             // past eof
-
-  for(i = 0; i<num; i++){
-    char c;
-    int nl = 10;
-
-    if(i==num-1||stream_m->buffer_loc -stream_m->buffer_end>=0){
-      *str = 0;
-      if(i==num-1)break;        // filled up buffer, advance past next nl
-      return str_base;          // past eof, exit
-    }
-
-    c = *(stream_m->buffer_loc)++;
-    *str++ = c;                 // copy character
-    if(c==nl||c==0){            // terminate string and advance past next nl
-      *str = 0;
-      break;
-    }
-  }
-  for(;;){                      // advance past next nl or to eof
-    char c;
-    int nl = 10;
-
-    c = *(stream_m->buffer_loc)++;
-    if(c==nl||stream_m->buffer_loc -stream_m->buffer_end>=0)break;
-  }
-  return str_base;
 }
