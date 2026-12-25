@@ -57,11 +57,7 @@ FILE_m *fopen_m(FILE_m *stream_m_in, char *file, char *mode){
     return stream_m;
   }
 
-  stream = FOPEN(file, "rb");
-  if(stream==NULL)return NULL;
-  fseek(stream, 0L, SEEK_END);
-  nbuffer = FTELL(stream);
-  fclose(stream);
+  nbuffer = GetFileSize(file);
 
   if(nbuffer<=0){            // file is empty so abort
     FREEMEMORY(stream_m);
