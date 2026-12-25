@@ -8,34 +8,16 @@
 
 /* ------------------ GetFileBuffer ------------------------ */
 
-unsigned char *GetFileBuffer(char *file, unsigned char *buffer, FILE_SIZE nbuffer){
-  FILE_SIZE nfilesize;
-  unsigned char *newbuffer=NULL;
-
-  if(file == NULL)return NULL;
-  nfilesize = GetFileSizeSMV(file);
-  if(nfilesize == 0)return NULL;
-  if(buffer == NULL){
-    NewMemory((void **)&newbuffer, nfilesize);
-    nbuffer = 0;
+int GetFileBuffer(char *file, unsigned char *buffer, FILE_SIZE offset, FILE_SIZE nbuffer){
+  if(nbuffer > offset){
+    FILE *stream = NULL;
+    stream = FOPEN(file, "rb");
+    if(stream==NULL)return 0;
+    fseek(stream, offset, SEEK_SET);
+    fread(buffer+offset, (FILE_SIZE)1, (FILE_SIZE)(nbuffer-offset), stream);
+    fclose(stream);
   }
-  else{
-    if(nfilesize > nbuffer){
-      newbuffer = buffer;
-      ResizeMemory((void **)&newbuffer, nfilesize);
-    }
-    else{
-      return buffer;
-    }
-  }
-  FILE *stream = NULL;
-
-  stream = FOPEN(file, "rb");
-  if(stream==NULL)return NULL;
-  if(nbuffer>0)fseek(stream, nbuffer, SEEK_SET);
-  fread(newbuffer+nbuffer, (FILE_SIZE)1, (FILE_SIZE)(nfilesize-nbuffer), stream);
-  fclose(stream);
-  return newbuffer;
+  return 1;
 }
 
 /* ------------------ fopen_m ------------------------ */
@@ -51,6 +33,7 @@ FILE_m *fopen_m(FILE_m *stream_m_in, char *file, char *mode){
   if(strcmp(mode, "rb")!=0&&strcmp(mode, "rbm")!=0)return NULL;
 
   if(stream_m_in == NULL){
+    // memory allocation failed so abort
     if(NewMemory((void **)&m_file, strlen(file) + 1) == 0)return NULL;
     if(NewMemory((void **)&stream_m, sizeof(FILE_m)) == 0){
       FREEMEMORY(m_file);
@@ -82,8 +65,21 @@ FILE_m *fopen_m(FILE_m *stream_m_in, char *file, char *mode){
     return NULL;
   }
 
-  buffer = GetFileBuffer(file, stream_m->buffer, stream_m->nbuffer);
-  if(buffer == NULL)return NULL;
+  if(stream_m_in == NULL){
+// allocation of memory buffer failed so revert to regular IO
+    if(NewMemory((void **)&buffer, nbuffer)==0){
+      stream = FOPEN(file, "rb");
+      if(stream==NULL)return NULL;
+      stream_m->stream = stream;
+      return stream_m;
+    }
+  }
+  else{
+    buffer = stream_m->buffer;
+    ResizeMemory((void **)&buffer,nbuffer);
+  }
+
+  if(GetFileBuffer(file, buffer, stream_m->nbuffer, nbuffer)==0)return NULL;
 
   stream_m->buffer     = buffer;
   stream_m->buffer_beg = buffer;
