@@ -8,7 +8,7 @@
 typedef struct {
   char *file;
   FILE *stream;
-  unsigned char *buffer, *buffer_beg, *buffer_end;
+  unsigned char *buffer_loc, *buffer_beg, *buffer_end;
   FILE_SIZE nbuffer;
 } FILE_m;
 

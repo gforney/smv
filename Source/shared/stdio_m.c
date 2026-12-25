@@ -56,8 +56,9 @@ FILE_m *fopen_m(FILE_m *stream_m_in, char *file, char *mode){
       FREEMEMORY(m_file);
       return NULL;
     }
-    stream_m->buffer = NULL;
+    stream_m->buffer_loc = NULL;
     stream_m->buffer_beg = NULL;
+    stream_m->buffer_end = NULL;
     strcpy(m_file, file);
     stream_m->file = m_file;
     stream_m->stream = NULL;
@@ -82,10 +83,10 @@ FILE_m *fopen_m(FILE_m *stream_m_in, char *file, char *mode){
     return NULL;
   }
 
-  buffer = GetFileBuffer(file, stream_m->buffer, stream_m->nbuffer);
+  buffer = GetFileBuffer(file, stream_m->buffer_loc , stream_m->nbuffer);
   if(buffer == NULL)return NULL;
 
-  stream_m->buffer     = buffer;
+  stream_m->buffer_loc = buffer;
   stream_m->buffer_beg = buffer;
   stream_m->buffer_end = buffer+nbuffer;
   stream_m->nbuffer    = nbuffer;
@@ -113,7 +114,7 @@ FILE_m *fopen_b(char *file, unsigned char *buffer, size_t nbuffer, char *mode){
     return NULL;
   }
   assert((buffer == NULL && nbuffer == 0) || (buffer != NULL && nbuffer >= 0));
-  stream_m->buffer     = buffer;
+  stream_m->buffer_loc = buffer;
   stream_m->buffer_beg = buffer;
   stream_m->buffer_end = buffer;
   if(buffer != NULL)stream_m->buffer_end = buffer + nbuffer;
@@ -160,23 +161,23 @@ void fclose_m(FILE_m *stream_m){
 
 /* ------------------ fread_m ------------------------ */
 
-size_t fread_m(void *ptr, size_t size, size_t nmemb, FILE_m *stream_m){
+size_t fread_m(void *ptr, size_t sizeval, size_t nvals, FILE_m *stream_m){
   size_t return_val=0;
 
   if(stream_m->stream==NULL){
     unsigned char *buffer_end;
 
-    buffer_end = stream_m->buffer + size*nmemb;
+    buffer_end = stream_m->buffer_loc + sizeval*nvals;
     if(buffer_end-stream_m->buffer_end>0){
-      stream_m->buffer = buffer_end;
+      stream_m->buffer_loc = buffer_end;
       return 0;
     }
-    memcpy(ptr, stream_m->buffer, size*nmemb);
-    stream_m->buffer = buffer_end;
-    return_val = nmemb;
+    memcpy(ptr, stream_m->buffer_loc , sizeval*nvals);
+    stream_m->buffer_loc = buffer_end;
+    return_val = nvals;
   }
   else{
-    return_val =  fread(ptr, size, nmemb, stream_m->stream);
+    return_val =  fread(ptr, sizeval, nvals, stream_m->stream);
   }
   return return_val;
 }
@@ -185,8 +186,8 @@ size_t fread_m(void *ptr, size_t size, size_t nmemb, FILE_m *stream_m){
 
 size_t fread_mv(void **ptr, size_t size, size_t nmemb, FILE_m *stream_m){
   if(stream_m->stream!=NULL)return 0;
-  *ptr= stream_m->buffer;
-  stream_m->buffer += size*nmemb;
+  *ptr= stream_m->buffer_loc;
+  stream_m->buffer_loc += size*nmemb;
   return nmemb;
 }
 
@@ -200,7 +201,7 @@ int feof_m(FILE_m *stream_m){
     if(return_code!=PASS_m)return_code = FAIL_m;
     return return_code;
   }
-  if(stream_m->buffer-stream_m->buffer_end>=0)return FAIL_m;
+  if(stream_m->buffer_loc -stream_m->buffer_end>=0)return FAIL_m;
   return PASS_m;
 }
 
@@ -212,19 +213,19 @@ int fseek_m(FILE_m *stream_m, long int offset, int whence){
   if(stream_m->stream==NULL){
     switch(whence){
     case SEEK_SET:
-      stream_m->buffer = stream_m->buffer_beg+offset;
+      stream_m->buffer_loc = stream_m->buffer_beg+offset;
       break;
     case SEEK_CUR:
-      stream_m->buffer += offset;
+      stream_m->buffer_loc += offset;
       break;
     case SEEK_END:
-      stream_m->buffer = stream_m->buffer_end + offset;
+      stream_m->buffer_loc = stream_m->buffer_end + offset;
       break;
     default:
       assert(FFALSE);
       break;
     }
-    if(stream_m->buffer-stream_m->buffer_beg<0||stream_m->buffer-stream_m->buffer_end>=0)return_val = FAIL_m;
+    if(stream_m->buffer_loc < stream_m->buffer_beg || stream_m->buffer_loc >= stream_m->buffer_end)return_val = FAIL_m;
   }
   else{
     return_val = fseek(stream_m->stream, offset, whence);
@@ -240,19 +241,19 @@ int fseek_m_long(FILE_m *stream_m, long long offset, int whence){
   if(stream_m->stream == NULL){
     switch(whence){
     case SEEK_SET:
-      stream_m->buffer = stream_m->buffer_beg + offset;
+      stream_m->buffer_loc = stream_m->buffer_beg + offset;
       break;
     case SEEK_CUR:
-      stream_m->buffer += offset;
+      stream_m->buffer_loc += offset;
       break;
     case SEEK_END:
-      stream_m->buffer = stream_m->buffer_end + offset;
+      stream_m->buffer_loc = stream_m->buffer_end + offset;
       break;
     default:
       assert(FFALSE);
       break;
     }
-    if(stream_m->buffer - stream_m->buffer_beg < 0 || stream_m->buffer - stream_m->buffer_end >= 0)return_val = FAIL_m;
+    if(stream_m->buffer_loc - stream_m->buffer_beg < 0 || stream_m->buffer_loc - stream_m->buffer_end >= 0)return_val = FAIL_m;
   }
   else{
     return_val = fseek(stream_m->stream, offset, whence);
@@ -266,7 +267,7 @@ long int ftell_m(FILE_m *stream_m){
   long int return_val;
 
   if(stream_m->stream==NULL){
-    return_val = stream_m->buffer-stream_m->buffer_beg;
+    return_val = stream_m->buffer_loc -stream_m->buffer_beg;
     if(return_val<0||return_val>stream_m->buffer_end-stream_m->buffer_beg)return_val = -1L;
   }
   else{
@@ -279,7 +280,7 @@ long int ftell_m(FILE_m *stream_m){
 
 void rewind_m(FILE_m *stream_m){
   if(stream_m->stream==NULL){
-    stream_m->buffer = stream_m->buffer_beg;
+    stream_m->buffer_loc = stream_m->buffer_beg;
   }
   else{
     rewind(stream_m->stream);
@@ -293,19 +294,19 @@ char *fgets_m(char *str, int num, FILE_m *stream_m){
   int i;
 
   if(stream_m->stream!=NULL)return fgets(str, num, stream_m->stream);  // use regular io routine
-  if(stream_m->buffer-stream_m->buffer_end>=0)return NULL;             // past eof
+  if(stream_m->buffer_loc -stream_m->buffer_end>=0)return NULL;             // past eof
 
   for(i = 0; i<num; i++){
     char c;
     int nl = 10;
 
-    if(i==num-1||stream_m->buffer-stream_m->buffer_end>=0){
+    if(i==num-1||stream_m->buffer_loc -stream_m->buffer_end>=0){
       *str = 0;
       if(i==num-1)break;        // filled up buffer, advance past next nl
       return str_base;          // past eof, exit
     }
 
-    c = *(stream_m->buffer)++;
+    c = *(stream_m->buffer_loc)++;
     *str++ = c;                 // copy character
     if(c==nl||c==0){            // terminate string and advance past next nl
       *str = 0;
@@ -316,8 +317,8 @@ char *fgets_m(char *str, int num, FILE_m *stream_m){
     char c;
     int nl = 10;
 
-    c = *(stream_m->buffer)++;
-    if(c==nl||stream_m->buffer-stream_m->buffer_end>=0)break;
+    c = *(stream_m->buffer_loc)++;
+    if(c==nl||stream_m->buffer_loc -stream_m->buffer_end>=0)break;
   }
   return str_base;
 }
