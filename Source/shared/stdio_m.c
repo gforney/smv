@@ -57,7 +57,7 @@ FILE_m *fopen_m(FILE_m *stream_m_in, char *file, char *mode){
     return stream_m;
   }
 
-  nbuffer = GetFileSize(file);
+  nbuffer = GetFileSizeSMV(file);
 
   if(nbuffer<=0){            // file is empty so abort
     FREEMEMORY(stream_m);
