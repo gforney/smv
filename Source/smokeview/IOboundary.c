@@ -609,9 +609,7 @@ void GetPatchSizes1(FILE_m **stream, const char *patchfilename, unsigned char *b
   }
 
   // skip over long, short and unit labels (each 30 characters in length);
-  *error = fseek_m(*stream, 4+30+4, SEEK_SET);
-  *error = fseek_m(*stream, 4+30+4, SEEK_CUR);
-  *error = fseek_m(*stream, 4+30+4, SEEK_CUR);
+  *error = fseek_m(*stream, 3*(4+30+4), SEEK_SET);
   if(*error == 0){
     fseek_m(*stream, 4, SEEK_CUR); fread_m(npatch, sizeof(*npatch), 1, *stream); fseek_m(*stream, 4, SEEK_CUR);
   }
