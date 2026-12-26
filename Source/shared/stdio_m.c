@@ -73,7 +73,10 @@ FILE_m *fopen_m(FILE_m *stream_m_in, char *file, char *mode){
 
   if(strcmp(mode, "rb")==0){    // not mode rbm so use regular IO
     stream = FOPEN(file, "rb");
-    if(stream==NULL)return NULL;
+    if(stream==NULL){
+      if(stream_m_in==NULL)fclose_m(stream_m);
+      return NULL;
+    }
     stream_m->stream = stream;
     return stream_m;
   }
@@ -106,14 +109,10 @@ FILE_m *fopen_m(FILE_m *stream_m_in, char *file, char *mode){
 
 void fclose_m(FILE_m *stream_m){
   if(stream_m==NULL)return;
-  if(stream_m->stream==NULL){
-    FREEMEMORY(stream_m->buffer_beg);
-    FREEMEMORY(stream_m->file);
-    FREEMEMORY(stream_m);
-  }
-  else{
-    fclose(stream_m->stream);
-  }
+  if(stream_m->stream!=NULL)fclose(stream_m->stream);
+  FREEMEMORY(stream_m->buffer_beg);
+  FREEMEMORY(stream_m->file);
+  FREEMEMORY(stream_m);
 }
 
 /* ------------------ fread_m ------------------------ */

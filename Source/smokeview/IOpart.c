@@ -822,7 +822,7 @@ void CreatePartSizeFileFromBound(char *part5boundfile_arg, char *part5sizefile_a
 
 /* ------------------ CreatePartSizeFileFromPart ------------------------ */
 
-void CreatePartSizeFileFromPart(partdata *parti, char *part5file_arg, char *part5sizefile_arg, LINT file_offset_arg){
+void CreatePartSizeFileFromPart(char *part5file_arg, char *part5sizefile_arg, LINT file_offset_arg){
   FILE *streamout_local;
   FILE_m *stream;
   int count_read;
@@ -831,9 +831,13 @@ void CreatePartSizeFileFromPart(partdata *parti, char *part5file_arg, char *part
   int *numtypes_local, *numpoints_local;
   int skip_local, numvals_local;
 
-  stream       = fopen_m(parti->stream, part5file_arg, "rb");
-  parti->stream = stream;
+  stream = fopen_m(NULL, part5file_arg, "rb");
+  if(stream == NULL)return;
   streamout_local = FOPEN_2DIR(part5sizefile_arg, "w");
+  if(streamout_local == NULL){
+    fclose_m(stream);
+    return;
+  }
 
   FORTREAD_m(&one_local, 4, 1, stream);
   FORTREAD_m(&version_local, 4, 1, stream);
@@ -878,7 +882,7 @@ void CreatePartSizeFileFromPart(partdata *parti, char *part5file_arg, char *part
       fprintf(streamout_local, " %i\n", numpoints_local[i]);
     }
   }
-  if(reloading_particles == 0)fclose_m(stream);
+  fclose_m(stream);
   fclose(streamout_local);
   FREEMEMORY(numtypes_local);
   FREEMEMORY(numpoints_local);
@@ -897,8 +901,7 @@ LINT GetPartHeaderOffset(partdata *parti_arg){
   int *numtypes_local = NULL, *numtypescopy_local, *numpoints_local = NULL;
   int numtypes_temp_local[2];
 
-  stream = fopen_m(parti_arg->stream, parti_arg->reg_file, "rb");
-  parti_arg->stream = stream;
+  stream = fopen_m(NULL, parti_arg->reg_file, "rb");
   if(stream==NULL)return 0;
 
   FORTREAD_m(&one_local, 4, 1, stream);
@@ -953,8 +956,7 @@ void CreatePartBoundFile(partdata *parti){
   FILE *stream_out_local=NULL;
 
   if(parti->reg_file == NULL)return;
-  stream = fopen_m(parti->stream, parti->reg_file, "rb");
-  parti->stream = stream;
+  stream = fopen_m(NULL, parti->reg_file, "rb");
   if(stream==NULL)return;
   if(parti->bound_file!=NULL)stream_out_local = FOPEN_2DIR(parti->bound_file, "w");
   if(stream_out_local==NULL){
@@ -1068,7 +1070,7 @@ void CreatePartSizeFile(partdata *parti){
   printf("***warning: particle bound/size file %s could not be opened\n", parti->bound_file);
   printf("            particle sizing proceeding using the full particle file: %s\n", parti->reg_file);
   TestWrite(smokeview_scratchdir, &(parti->size_file));
-  CreatePartSizeFileFromPart(parti, parti->reg_file, parti->size_file, header_offset_local);
+  CreatePartSizeFileFromPart(parti->reg_file, parti->size_file, header_offset_local);
   FREEMEMORY(smokeview_scratchdir);
 }
 
