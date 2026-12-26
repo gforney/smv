@@ -3666,6 +3666,7 @@ int ParseSMOKE3DProcess(smv_case *scase, bufferstreamdata *stream, char *buffer,
       smoke3di->alphas_smokedir[i] = smoke3di->alphas_smokebuffer + 256*i;
       smoke3di->alphas_firedir[i]  = smoke3di->alphas_firebuffer  + 256*i;
     }
+    smoke3di->stream = NULL;
     smoke3di->version = version;
     smoke3di->ntimes = 0;
     smoke3di->ntimes_old = 0;
