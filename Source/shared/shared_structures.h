@@ -1352,9 +1352,6 @@ typedef struct _smoke3ddata {
   char *file;
   char *reg_file;
   char *smoke_density_file;
-#ifdef pp_SMOKE3D_FORCE
-  int dummy;
-#endif
   int skip_smoke, skip_fire;
   int is_smoke, is_fire;
   int loaded, request_load, finalize, display, primary_file;
