@@ -2053,7 +2053,7 @@ int GetGeomDataSize(char *filename, int *nvars, int time_frame, int *geom_offset
   *error = 1;
   *nvars = 0;
   if(filename == NULL)return 0;
-  stream = fopen_b(filename, NULL, 0, "rb");
+  stream = fopen_m(NULL, filename, "rb");
   if(stream == NULL){
     printf(" The boundary file %s failed to open\n", filename);
     return 0;
@@ -2096,7 +2096,7 @@ int GetGeomDataSize(char *filename, int *nvars, int time_frame, int *geom_offset
     if(geom_offset_flag != NULL && *geom_offset_flag == GET_GEOM_OFFSETS && time_frame == iframe)break;
     if(fseek_m(stream, nskip, SEEK_CUR) != 0)break;
   }
-  fclose_b(stream);
+  fclose_m(stream);
   *nvars = nvars_local;
   if(geom_offset_flag != NULL && *geom_offset_flag == BUILD_GEOM_OFFSETS)*geom_offset_flag = geom_offset_index;
   return ntimes_local;
@@ -2131,7 +2131,7 @@ FILE_SIZE GetGeomData(patchdata *patchi, char *filename, int load_flag, int ntim
 
   *error = 1;
   if(filename==NULL)return 0;
-  stream = fopen_b(filename, NULL, 0, "rb");
+  stream = fopen_m(NULL, filename, "rb");
   file_size = GetFileSizeSMV(filename);
   if(stream == NULL){
     printf(" The boundary file %s failed to open\n", filename);
@@ -2734,7 +2734,7 @@ void *ReadAllGeom(void *arg){
     geomi->read_status = 1;
     ThreadUnlock(readallgeom_threads);
 
-    ReadGeom(geomi, NULL, 0, LOAD, GEOM_GEOM, NULL);
+    ReadGeom(geomi, LOAD, GEOM_GEOM, NULL);
     ThreadLock(readallgeom_threads);
     geomi->read_status = 2;
     ThreadUnlock(readallgeom_threads);
@@ -2751,7 +2751,7 @@ void *ReadAllGeom(void *arg){
     geomi->read_status = 1;
     ThreadUnlock(readallgeom_threads);
 
-    ReadGeom(geomi, NULL, 0, LOAD, GEOM_CGEOM, NULL);
+    ReadGeom(geomi, LOAD, GEOM_CGEOM, NULL);
     UpdateGeomTriangles(geomi, GEOM_STATIC);
     ThreadLock(readallgeom_threads);
     geomi->read_status = 2;
@@ -2800,11 +2800,6 @@ FILE_SIZE ReadGeom0(geomdata *geomi, int load_flag, int type, int *geom_frame_in
 
   ReadGeomHeader(geomi,geom_frame_index,&ntimes_local);
   if(ntimes_local<0)return 0;
-  unsigned char *filebuffer=NULL;
-  int nfilebuffer=0;
-
-  filebuffer  = NULL;
-  nfilebuffer = 0;
   // header
   // one
   // version
@@ -2813,7 +2808,7 @@ FILE_SIZE ReadGeom0(geomdata *geomi, int load_flag, int type, int *geom_frame_in
   // nints
   // nint vals
 
-  stream = fopen_b(geomi->file, filebuffer, nfilebuffer, "rb");
+  stream = fopen_m(NULL, geomi->file, "rb");
   if(stream==NULL)return 0;
 
   FORTREAD_m(&one,4,1,stream);
@@ -2965,7 +2960,7 @@ FILE_SIZE ReadGeom0(geomdata *geomi, int load_flag, int type, int *geom_frame_in
   }
   geomi->loaded = 1;
   geomi->display=1;
-  fclose_b(stream);
+  fclose_m(stream);
   return return_filesize;
 }
 
@@ -3441,20 +3436,20 @@ void CancelUpdateTriangles(void){
 
 /* ------------------ ReadGeom ------------------------ */
 
-FILE_SIZE ReadGeom(geomdata *geomi, unsigned char *buffer, int nbuffer, int load_flag, int type, int *geom_frame_index){
+FILE_SIZE ReadGeom(geomdata *geomi, int load_flag, int type, int *geom_frame_index){
   FILE_m *stream;
   int version;
   int one=0;
   int count_read;
   FILE_SIZE return_filesize=0;
 
-  if(geomi->file == NULL && buffer==NULL)return 0;
-  stream = fopen_b(geomi->file, buffer, nbuffer, "rb");
+  if(geomi->file == NULL)return 0;
+  stream = fopen_m(NULL, geomi->file, "rb");
   if(stream == NULL)return 0;
   FORTREAD_m(&one,4,1,stream);
   FORTREAD_m(&version, 4, 1, stream);
-  if(count_read!=1)fclose_b(stream);
-  fclose_b(stream);
+  fclose_m(stream);
+  if(count_read!=1)return 0;
   return_filesize = 2*(4+4+4);
 
   if(version<=1){

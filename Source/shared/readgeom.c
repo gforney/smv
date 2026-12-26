@@ -642,7 +642,7 @@ void ReadGeomHeader0(geomdata *geomi, int *geom_frame_index, int *ntimes_local){
   // surf_1, ..., surf_ntris      (each tri_i is a triple I,J,K triangle int
   // indices )
 
-  stream = fopen_b(geomi->file, NULL, 0, "rb");
+  stream = fopen_m(NULL, geomi->file, "rb");
   if(stream==NULL){
     *ntimes_local=-1;
     return;
@@ -719,7 +719,7 @@ void ReadGeomHeader0(geomdata *geomi, int *geom_frame_index, int *ntimes_local){
     nt++;
   }
   *ntimes_local=nt;
-  fclose_b(stream);
+  fclose_m(stream);
 }
 
 /* ------------------ ReadGeomHeader2 ------------------------ */
@@ -820,7 +820,7 @@ void ReadGeomHeader(geomdata *geomi, int *geom_frame_index, int *ntimes_local){
   FILE_m *stream;
   int version, one=0, count_read;
 
-  stream = fopen_b(geomi->file, NULL, 0, "rb");
+  stream = fopen_m(NULL, geomi->file, "rb");
   if(stream==NULL){
     *ntimes_local=-1;
     return;
@@ -828,11 +828,11 @@ void ReadGeomHeader(geomdata *geomi, int *geom_frame_index, int *ntimes_local){
   FORTREAD_m(&one,4,1,stream);
   FORTREAD_m(&version, 4, 1, stream);
   if(count_read != 1){
-    fclose_b(stream);
+    fclose_m(stream);
     *ntimes_local = -1;
     return;
   }
-  fclose_b(stream);
+  fclose_m(stream);
 
   if(version <= 1){
     ReadGeomHeader0(geomi, geom_frame_index, ntimes_local);

@@ -386,7 +386,7 @@ EXTERNCPP int  GetGeomDataSize(char *file, int *nvals, int time_frame,
 EXTERNCPP void GetGeomInfoPtrs(int flag);
 EXTERNCPP int InMesh(float *xyz);
 EXTERNCPP void *ReadAllGeom(void *arg);
-EXTERNCPP FILE_SIZE ReadGeom(geomdata *geomi, unsigned char *buffer, int nbuffer, int load_flag, int type, int *geom_frame_index);
+EXTERNCPP FILE_SIZE ReadGeom(geomdata *geomi, int load_flag, int type, int *geom_frame_index);
 EXTERNCPP FILE_SIZE ReadGeomData(patchdata *patchi, slicedata *slicei, int load_flag, int time_frame, float *time_value, int flag, int *errorcode);
 EXTERNCPP void SetupReadAllGeom(void);
 EXTERNCPP void ShowHideSortGeometry(int sort_geom, float *mm);
