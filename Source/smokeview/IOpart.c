@@ -27,7 +27,7 @@ void ClosePartFiles(void){
     partdata *parti;
 
     parti = global_scase.partinfo+i;
-    if(parti->loaded==1&&parti->stream!=NULL){
+    if(reloading_particles == 0 && parti->loaded==1&&parti->stream!=NULL){
       fclose_m(parti->stream);
       parti->stream = NULL;
     }
@@ -877,7 +877,7 @@ void CreatePartSizeFileFromPart(char *part5file_arg, char *part5sizefile_arg, LI
       fprintf(streamout_local, " %i\n", numpoints_local[i]);
     }
   }
-  fclose_m(stream);
+  if(reloading_particles == 0)fclose_m(stream);
   fclose(streamout_local);
   FREEMEMORY(numtypes_local);
   FREEMEMORY(numpoints_local);
@@ -1227,11 +1227,11 @@ void GetPartData(partdata *parti, int nf_all_arg, FILE_SIZE *file_size_arg){
   float time_local;
   part5data *datacopy_local;
 
-  if(parti->stream!=NULL){
+  if(reloading_particles == 0 && parti->stream!=NULL){
     fclose_m(parti->stream);
     parti->stream = NULL;
   }
-  stream = fopen_m(NULL, parti->reg_file, "rbm");
+  stream = fopen_m(parti->stream, parti->reg_file, "rbm");
   *file_size_arg = GetFileSizeSMV(parti->reg_file);
   parti->stream = stream;
   if(stream==NULL)return;
@@ -2036,7 +2036,7 @@ FILE_SIZE ReadPart(char *file_arg, int ifile_arg, int load_flag, int *errorcode_
     UpdatePartColors(parti, 0);
   }
   ThreadUnlock(partload_threads);
-  if(cache_part_data==0){
+  if(reloading_particles == 0 && cache_part_data==0){
     fclose_m(parti->stream);
     parti->stream = NULL;
   }

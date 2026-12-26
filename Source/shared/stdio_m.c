@@ -86,7 +86,7 @@ FILE_m *fopen_m(FILE_m *stream_m_in, char *file, char *mode){
     return NULL;
   }
 
-  buffer = GetFileBuffer(file, stream_m->buffer_loc , stream_m->nbuffer);
+  buffer = GetFileBuffer(file, stream_m->buffer_beg , stream_m->nbuffer);
   if(buffer == NULL){
     FREEMEMORY(stream_m);
     FREEMEMORY(m_file);

@@ -3371,7 +3371,15 @@ void LoadUnloadMenu(int value){
         break;
       }
     }
-    if(npartloaded_local>0)LoadParticleMenu(MENU_PARTICLE_ALLMESHES);
+    if(npartloaded_local>0){
+#ifdef pp_RELOAD
+      reloading_particles = 1;
+      LoadParticleMenu(MENU_PARTICLE_ALLMESHES);
+      reloading_particles = 0;
+#else
+      LoadParticleMenu(MENU_PARTICLE_ALLMESHES);
+#endif
+    }
 
     //*** reload isosurface files
 
