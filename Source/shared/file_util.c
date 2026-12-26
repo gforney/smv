@@ -499,11 +499,11 @@ void FreeBufferInfo(bufferdata *bufferinfo){
 /* ------------------ FileExistsOrig ------------------------ */
 
 int FileExistsOrig(char *filename){
-  if(ACCESS(filename, F_OK) == -1){
-    return NO;
+  if(filename == NULL || ACCESS(filename, F_OK) == -1){
+    return 0;
   }
   else{
-    return YES;
+    return 1;
   }
 }
 
