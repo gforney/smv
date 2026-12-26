@@ -102,56 +102,6 @@ FILE_m *fopen_m(FILE_m *stream_m_in, char *file, char *mode){
   return stream_m;
 }
 
-/* ------------------ fopen_b ------------------------ */
-
-FILE_m *fopen_b(char *file, unsigned char *buffer, size_t nbuffer, char *mode){
-  FILE_m *stream_m = NULL;
-  char *m_file;
-
-  if(file == NULL || strlen(file) == 0 || mode == NULL || strlen(mode) < 2)return NULL;
-  if(strcmp(mode, "rb") !=0)return NULL;
-
-  if(NewMemory((void **)&m_file, strlen(file) + 1) == 0){ // memory allocation failed so abort
-    return NULL;
-  }
-  strcpy(m_file, file);
-
-  if(NewMemory((void **)&stream_m, sizeof(FILE_m)) == 0){
-    FREEMEMORY(m_file);
-    return NULL;
-  }
-  assert((buffer == NULL && nbuffer == 0) || (buffer != NULL && nbuffer >= 0));
-  stream_m->buffer_loc = buffer;
-  stream_m->buffer_beg = buffer;
-  stream_m->buffer_end = buffer;
-  if(buffer != NULL)stream_m->buffer_end = buffer + nbuffer;
-  stream_m->file       = m_file;
-  if(buffer == NULL){
-    stream_m->stream = FOPEN(file, mode);
-    if(stream_m->stream == NULL){
-      FREEMEMORY(stream_m);
-      FREEMEMORY(m_file);
-    }
-  }
-  else{
-    stream_m->stream = NULL;
-  }
-  return stream_m;
-}
-
-/* ------------------ fclose_b ------------------------ */
-
-void fclose_b(FILE_m *stream_m){
-  if(stream_m == NULL)return;
-  if(stream_m->stream == NULL){
-    FREEMEMORY(stream_m->file);
-    FREEMEMORY(stream_m);
-  }
-  else{
-    fclose(stream_m->stream);
-  }
-}
-
 /* ------------------ fclose_m ------------------------ */
 
 void fclose_m(FILE_m *stream_m){
