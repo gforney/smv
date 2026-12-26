@@ -2350,7 +2350,7 @@ void InitPatchMenuInfo(void){
     pmi->isgeom = 0;
     if(pi->patch_filetype == PATCH_GEOMETRY_BOUNDARY)pmi->isgeom = 1;
   }
-  // reject geometry quanties if there is a structure bf with the same quantity
+  // reject geometry quantities if there is a structure bf with the same quantity
   for(int i = 0; i < global_scase.npatchinfo; i++){
     patchmenudata *pmi = patchmenuinfo + i;
     if(pmi->isgeom == 1 && HaveStructures(pmi->quantity) == 1)pmi->skip = 1;

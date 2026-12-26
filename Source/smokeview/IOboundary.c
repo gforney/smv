@@ -601,7 +601,7 @@ void GetPatchSizes1(FILE_m **stream, const char *patchfilename, unsigned char *b
     *error = 1;
     return;
   }
-  *stream = fopen_m(NULL, (char *)patchfilename, "rb");
+  *stream = fopen_m(*stream, (char *)patchfilename, "rbm");
   if(*stream == NULL){
     printf(" The boundary file , %s, failed to open\n", patchfilename);
     *error = 1;
@@ -798,6 +798,10 @@ FILE_SIZE ReadBoundaryBndf(int ifile, int load_flag, int *errorcode){
     FREEMEMORY(meshi->patchval);
     FREEMEMORY(meshi->patch_times);
     FREEMEMORY(meshi->patch_times_map);
+    if(reloading_bf == 0){
+      fclose_m(patchi->stream);
+      patchi->stream = NULL;
+    }
   }
 
   if(load_flag==UNLOAD){
@@ -844,7 +848,8 @@ FILE_SIZE ReadBoundaryBndf(int ifile, int load_flag, int *errorcode){
   {
     unsigned char *buffer = NULL;
     int nbuffer = 0;
-    GetPatchSizes1(&stream, file, buffer, nbuffer, &patchi->npatches, &headersize, &error);
+    GetPatchSizes1(&(patchi->stream), file, buffer, nbuffer, &patchi->npatches, &headersize, &error);
+    stream = patchi->stream;
     if(error!=0){
       ReadBoundary(ifile,UNLOAD,&error);
       *errorcode=1;
@@ -857,7 +862,6 @@ FILE_SIZE ReadBoundaryBndf(int ifile, int load_flag, int *errorcode){
     if(NewResizeMemory(patchi->patchfaceinfo, sizeof(patchfacedata) * patchi->npatches) == 0)abort = 1;
     if(abort == 1){
       *errorcode = 1;
-      fclose_m(stream);
       ReadBoundary(ifile, UNLOAD, &error);
       return 0;
     }
@@ -883,7 +887,6 @@ FILE_SIZE ReadBoundaryBndf(int ifile, int load_flag, int *errorcode){
       *errorcode=1;
       patchi->loaded=0;
       patchi->display=0;
-      fclose_m(stream);
       ReadBoundary(ifile,UNLOAD,&error);
       return 0;
     }
@@ -1266,13 +1269,11 @@ FILE_SIZE ReadBoundaryBndf(int ifile, int load_flag, int *errorcode){
   NewResizeMemory(meshi->patch_times_map, sizeof(unsigned char)*patchi->ntimes);
   if(meshi->patch_times==NULL){
     *errorcode=1;
-    fclose_m(stream);
     ReadBoundary(ifile,UNLOAD,&error);
     return 0;
   }
   if(meshi->patchval == NULL){
     *errorcode = 1;
-    fclose_m(stream);
     ReadBoundary(ifile, UNLOAD, &error);
     return 0;
   }
@@ -1379,15 +1380,12 @@ FILE_SIZE ReadBoundaryBndf(int ifile, int load_flag, int *errorcode){
   npatchvals = patchi->ntimes*meshi->npatchsize;
   if(npatchvals==0||NewResizeMemory(meshi->cpatchval,sizeof(unsigned char)*npatchvals)==0){
     *errorcode=1;
-    fclose_m(stream);
     ReadBoundary(ifile,UNLOAD,&error);
     return 0;
   }
 
   if(NewResizeMemory(colorlabelpatch,MAXRGB*sizeof(char *))==0){
     *errorcode=1;
-    fclose_m(stream);
-
     ReadBoundary(ifile,UNLOAD,&error);
     return 0;
   }
@@ -1397,8 +1395,6 @@ FILE_SIZE ReadBoundaryBndf(int ifile, int load_flag, int *errorcode){
   for(n=0; n<global_scase.nrgb; n++){
     if(NewResizeMemory(colorlabelpatch[n],11)==0){
       *errorcode=1;
-      fclose_m(stream);
-
       ReadBoundary(ifile,UNLOAD,&error);
       return 0;
     }

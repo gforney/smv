@@ -426,7 +426,6 @@ typedef struct _part5data {
 
 typedef struct _partdata {
   FILE_m *stream;
-
   char *file, *size_file, *reg_file, *bound_file;
   int have_bound_file;
   int seq_id, autoload, loaded, skipload, request_load, display, reload, finalize;
@@ -1237,6 +1236,7 @@ typedef struct _patchfacedata{
 /* --------------------------  patchdata ------------------------------------ */
 
 typedef struct _patchdata {
+  FILE_m *stream;
   int seq_id, autoload;
   char *file,*size_file,*bound_file;
   int have_bound_file;

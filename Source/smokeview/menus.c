@@ -3331,6 +3331,7 @@ void LoadUnloadMenu(int value){
 
     //*** reload boundary files
 
+    reloading_bf = 1;
     for(i = 0; i < global_scase.npatchinfo; i++){
       patchdata *patchi;
 
@@ -3346,6 +3347,7 @@ void LoadUnloadMenu(int value){
         ShowBoundaryMenu(HIDE_INTERIOR_WALL_MENU);
       }
     }
+    reloading_bf = 0;
 
     //*** reload 3d smoke files
 

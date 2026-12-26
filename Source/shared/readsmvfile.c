@@ -3392,6 +3392,7 @@ int ParseBNDFProcess(smv_case *scase, bufferstreamdata *stream, char *buffer, in
   for(i = 0; i<6; i++){
     patchi->ijk[i] = -1;
   }
+  patchi->stream            = NULL;
   patchi->finalize          = 1;
   patchi->valmin_patch      = 1.0;
   patchi->valmax_patch      = 0.0;
