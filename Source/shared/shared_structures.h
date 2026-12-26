@@ -541,6 +541,7 @@ typedef struct _clipdata {
 /* --------------------------  slicedata ------------------------------------ */
 
 typedef struct _slicedata {
+  FILE_m *stream;
   int seq_id, autoload;
   char *file, *size_file, *bound_file;
   int have_bound_file;

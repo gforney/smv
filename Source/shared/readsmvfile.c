@@ -3920,6 +3920,7 @@ int ParseSLCFProcess(smv_case *scase, int option, bufferstreamdata *stream, char
 
   sd = scase->slicecoll.sliceinfo+nn_slice-1;
 
+  sd->stream           = NULL;
   sd->fds_dir          = fds_dir;
   sd->slice_mask       = NULL;
   sd->vals2d.vals      = NULL;
