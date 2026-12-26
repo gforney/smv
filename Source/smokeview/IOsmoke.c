@@ -1923,7 +1923,6 @@ int SetupSmoke3D(smoke3ddata *smoke3di, int load_flag, int iframe_arg, int *erro
 /* ------------------ OpenSoot3DFile ------------------------ */
 
 FILE_m *OpenSoot3DFile(FILE_m *last_stream, char *s3dfile, char *s3ddfile, char *mode){
-  FILE *stream1=NULL, *stream2 = NULL;
   int exist1, exist2;
 
   exist1 = FileExistsOrig(s3dfile);
@@ -1991,6 +1990,7 @@ FILE_SIZE ReadSmoke3D(int time_frame,int ifile_arg,int load_flag, int first_time
   int nxyz_local[8];
 
   FORTREAD_m(nxyz_local,4,8,SMOKE3DFILE);
+  if(count_read>0)count_read++;
   if(smoke3di->version == 2){
     float bounds_local[2];
     
