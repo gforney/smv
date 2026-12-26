@@ -74,9 +74,6 @@
 #define PATCH_GEOMETRY_BOUNDARY      2
 #define PATCH_GEOMETRY_SLICE         3
 
-#define C_GENERATED       0
-#define FORTRAN_GENERATED 1
-
 #define ONLY_IN_GAS           0
 #define GAS_AND_SOLID         1
 #define ONLY_IN_SOLID         2

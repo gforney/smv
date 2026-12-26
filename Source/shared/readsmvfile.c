@@ -3598,7 +3598,6 @@ void ParseSMOKE3DCount(smv_case *scase){
 
 int ParseSMOKE3DProcess(smv_case *scase, bufferstreamdata *stream, char *buffer, int *nn_smoke3d_in, int *ioffset_in, int *ismoke3dcount_in, int *ismoke3d_in){
   size_t len;
-  int filetype = C_GENERATED;
   int blocknumber;
   char buffer2[256];
   char *bufferptr;
@@ -3614,11 +3613,7 @@ int ParseSMOKE3DProcess(smv_case *scase, bufferstreamdata *stream, char *buffer,
   ismoke3dcount = *ismoke3dcount_in;
   ismoke3d      = *ismoke3d_in;
 
-  if(Match(buffer, "SMOKF3D")==1){
-    filetype = FORTRAN_GENERATED;
-  }
   if(Match(buffer, "SMOKH3D")==1){
-    filetype = FORTRAN_GENERATED;
     version = 2;
   }
 
@@ -3670,7 +3665,6 @@ int ParseSMOKE3DProcess(smv_case *scase, bufferstreamdata *stream, char *buffer,
     smoke3di->version = version;
     smoke3di->ntimes = 0;
     smoke3di->ntimes_old = 0;
-    smoke3di->filetype = filetype;
     smoke3di->soot_loaded = 0;
     smoke3di->seq_id = nn_smoke3d;
     smoke3di->autoload = 0;

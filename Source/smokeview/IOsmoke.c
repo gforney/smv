@@ -1341,7 +1341,7 @@ void SkipSmokeFrames(FILE_m *SMOKE3DFILE, smoke3ddata *smoke3di, int nsteps){
 
 /* ------------------ FopenSmokeSizefile ------------------------ */
 
-FILE *FopenSmokeSizefile(char *smokefile, int fortran_skip){
+FILE *FopenSmokeSizefile(char *smokefile){
   FILE *SMOKE_SIZE_FILE;
   char smoke_sizefilename[1024];
   int lentext;
@@ -1461,7 +1461,7 @@ void MakeTimesMap(float *times, unsigned char **times_map_ptr, int n){
 
 /* ------------------ GetSmoke3DSizes ------------------------ */
 
-int GetSmoke3DSizes(smoke3ddata *smoke3di, int fortran_skip, char *smokefile, 
+int GetSmoke3DSizes(smoke3ddata *smoke3di, char *smokefile, 
   unsigned char **times_map_ptr, float **times_ptr, int **use_smokeframe,
   int *nchars_smoke_uncompressed, int **nchars_smoke_compressed_found, int **nchars_smoke_compressed_full, float **maxvals_ptr, float *maxval, int *ntimes_found, int *ntimes_full){
   char buffer[255];
@@ -1486,7 +1486,7 @@ int GetSmoke3DSizes(smoke3ddata *smoke3di, int fortran_skip, char *smokefile,
     return 1;
   }
 
-  SMOKE_SIZE_FILE = FopenSmokeSizefile(smokefile,fortran_skip);
+  SMOKE_SIZE_FILE = FopenSmokeSizefile(smokefile);
   if(SMOKE_SIZE_FILE == NULL){
     printf("***warning: failed to open 3D smoke size file: %s\n", smokefile);
     return 1;
@@ -1752,7 +1752,6 @@ int SetupSmoke3D(smoke3ddata *smoke3di, int load_flag, int iframe_arg, int *erro
   int ncomp_smoke_total_local;
   int ncomp_smoke_total_skipped_local;
   int i, j, ii;
-  int fortran_skip = 0;
   int error_local;
 
   mesh_smoke3d = global_scase.meshescoll.meshinfo+smoke3di->blocknumber;
@@ -1780,7 +1779,6 @@ int SetupSmoke3D(smoke3ddata *smoke3di, int load_flag, int iframe_arg, int *erro
   }
 
   smoke3di->request_load = 1;
-  if(smoke3di->filetype==FORTRAN_GENERATED)fortran_skip = 4;
 
   if(smoke3di->loaded==1&&load_flag!=RELOAD){
     FreeSmoke3D(&global_scase, smoke3di);
@@ -1856,7 +1854,7 @@ int SetupSmoke3D(smoke3ddata *smoke3di, int load_flag, int iframe_arg, int *erro
   if(iframe_arg==ALL_SMOKE_FRAMES)PRINTF("\nLoading %s(%s)\n", smoke3di->file, smoke3di->label.shortlabel);
   CheckMemory;
   smoke3di->ntimes_old = smoke3di->ntimes;
-  if(GetSmoke3DSizes(smoke3di, fortran_skip, smoke3di->file, &smoke3di->times_map, &smoke3di->times, &smoke3di->use_smokeframe,
+  if(GetSmoke3DSizes(smoke3di, smoke3di->file, &smoke3di->times_map, &smoke3di->times, &smoke3di->use_smokeframe,
     &smoke3di->nchars_uncompressed,
     &smoke3di->nchars_compressed_smoke,
     &smoke3di->nchars_compressed_smoke_full,
@@ -1956,7 +1954,6 @@ FILE_SIZE ReadSmoke3D(int time_frame,int ifile_arg,int load_flag, int first_time
   int i;
   float time_local;
   char compstring_local[128];
-  int fortran_skip=0;
 
   GLUTPOSTREDISPLAY;
   SetTimeState();
@@ -1967,7 +1964,6 @@ FILE_SIZE ReadSmoke3D(int time_frame,int ifile_arg,int load_flag, int first_time
   START_TIMER(total_time);
   assert(ifile_arg>=0&&ifile_arg<global_scase.smoke3dcoll.nsmoke3dinfo);
   smoke3di = global_scase.smoke3dcoll.smoke3dinfo + ifile_arg;
-  if(smoke3di->filetype==FORTRAN_GENERATED)fortran_skip=4;
   update_fire_histogram_now = 1;
 
   if(first_time == FIRST_TIME){
@@ -2079,7 +2075,8 @@ FILE_SIZE ReadSmoke3D(int time_frame,int ifile_arg,int load_flag, int first_time
       TrimZeros(compstring_local);
     }
     else{
-      fseek_m(SMOKE3DFILE,fortran_skip+smoke3di->nchars_compressed_smoke_full[i]+fortran_skip,SEEK_CUR);
+#define FORTRAN_SKIP 4
+      fseek_m(SMOKE3DFILE,FORTRAN_SKIP+smoke3di->nchars_compressed_smoke_full[i]+FORTRAN_SKIP,SEEK_CUR);
       if(feof_m(SMOKE3DFILE)!=0){
         smoke3di->ntimes_full=i;
         smoke3di->ntimes=nframes_found_local;
