@@ -1780,7 +1780,7 @@ int SetupSmoke3D(smoke3ddata *smoke3di, int load_flag, int iframe_arg, int *erro
   }
 
   smoke3di->request_load = 1;
-  if(smoke3di->filetype==FORTRAN_GENERATED&&smoke3di->is_zlib==0)fortran_skip = 4;
+  if(smoke3di->filetype==FORTRAN_GENERATED)fortran_skip = 4;
 
   if(smoke3di->loaded==1&&load_flag!=RELOAD){
     FreeSmoke3D(&global_scase, smoke3di);
@@ -1967,7 +1967,7 @@ FILE_SIZE ReadSmoke3D(int time_frame,int ifile_arg,int load_flag, int first_time
   START_TIMER(total_time);
   assert(ifile_arg>=0&&ifile_arg<global_scase.smoke3dcoll.nsmoke3dinfo);
   smoke3di = global_scase.smoke3dcoll.smoke3dinfo + ifile_arg;
-  if(smoke3di->filetype==FORTRAN_GENERATED&&smoke3di->is_zlib==0)fortran_skip=4;
+  if(smoke3di->filetype==FORTRAN_GENERATED)fortran_skip=4;
   update_fire_histogram_now = 1;
 
   if(first_time == FIRST_TIME){

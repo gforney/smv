@@ -1359,7 +1359,6 @@ typedef struct _smoke3ddata {
   int skip_smoke, skip_fire;
   int is_smoke, is_fire;
   int loaded, request_load, finalize, display, primary_file;
-  int is_zlib;
 
   int soot_loaded;
   smokestatedata *smokestate;

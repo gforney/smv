@@ -11748,11 +11748,9 @@ if(opengl_finalized == 0)return;
             int jj;
             int ntotal, nloaded;
             char menulabel[256];
-            int is_zlib;
 
             ntotal=0;
             nloaded=0;
-            is_zlib = 0;
             for(jj=0; jj<global_scase.smoke3dcoll.nsmoke3dinfo; jj++){
 #ifdef pp_SMOKE3D_FORCE
               if(global_scase.smoke3dcoll.smoke3dinfo[jj].dummy == 1)continue;
@@ -11771,9 +11769,6 @@ if(opengl_finalized == 0)return;
             }
             strcat(menulabel, global_scase.smoke3dcoll.smoke3dtypes[ii].longlabel);
             strcat(menulabel, global_scase.smoke3dcoll.smoke3dtypes[ii].smoke3d->cextinct);
-            if(is_zlib == 1){
-              strcat(menulabel, "(ZLIB)");
-            }
             glutAddMenuEntry(menulabel,-ii-100);
           }
           if(SOOT_index >= 0){
