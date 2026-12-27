@@ -2924,7 +2924,7 @@ FILE_SIZE ReadGeom0(geomdata *geomi, int load_flag, int type, int *geom_frame_in
       return_filesize += 4+3*ntris*4+4;
 
       FORTREAD_m(surf_ind, 4, ntris, stream);
-      if(returncode != ntris)break;
+      if(returncode==0)break;
       return_filesize += 4+ntris*4+4;
 
       if(type==GEOM_ISO)offset=global_scase.surfcoll.nsurfinfo;
