@@ -825,7 +825,7 @@ void CreatePartSizeFileFromBound(char *part5boundfile_arg, char *part5sizefile_a
 void CreatePartSizeFileFromPart(char *part5file_arg, char *part5sizefile_arg, LINT file_offset_arg){
   FILE *streamout_local;
   FILE_m *stream;
-  int count_read;
+  int returncode;
   int one_local, version_local, nclasses_local=0;
   int i;
   int *numtypes_local, *numpoints_local;
@@ -859,7 +859,7 @@ void CreatePartSizeFileFromPart(char *part5file_arg, char *part5sizefile_arg, LI
 
     FORTREAD_m(&time_local, 4, 1, stream);
     frame_size_local += 12;
-    if(count_read != 1)break;
+    if(returncode==0)break;
     for(i = 0; i < nclasses_local; i++){
       FORTREAD_m(numpoints_local+ i, 4, 1, stream);
       frame_size_local += 12;
@@ -895,7 +895,7 @@ LINT GetPartHeaderOffset(partdata *parti_arg){
   int nclasses_local, one_local;
   FILE_m *stream=NULL;
   int version_local;
-  int count_read;
+  int returncode;
   int skip_local;
   int i;
   int *numtypes_local = NULL, *numtypescopy_local, *numpoints_local = NULL;
@@ -908,11 +908,11 @@ LINT GetPartHeaderOffset(partdata *parti_arg){
   file_offset_local += 12;
 
   FORTREAD_m(&version_local, 4, 1, stream);
-  if(count_read != 1)goto wrapup;
+  if(returncode==0)goto wrapup;
   file_offset_local += 12;
 
   FORTREAD_m(&nclasses_local, 4, 1, stream);
-  if(count_read != 1)goto wrapup;
+  if(returncode==0)goto wrapup;
   file_offset_local += 12;
 
   NewMemory((void **)&numtypes_local,2*nclasses_local*sizeof(int));
@@ -922,17 +922,17 @@ LINT GetPartHeaderOffset(partdata *parti_arg){
   numtypes_temp_local[1]=0;
   CheckMemory;
   for(i=0; i<nclasses_local; i++){
-    int returncode;
+    int seek_status;
 
     FORTREAD_m(numtypes_local, 4, 2, stream);
-    if(count_read != 2)goto wrapup;
+    if(returncode==0)goto wrapup;
     file_offset_local += 16;
     *numtypescopy_local++=numtypes_temp_local[0];
     *numtypescopy_local++=numtypes_temp_local[1];
     skip_local = 2*(numtypes_temp_local[0]+numtypes_temp_local[1])*(8 + 30);
     file_offset_local +=skip_local;
-    returncode=fseek_m(stream,skip_local,SEEK_CUR);
-    if(returncode != PASS_m)goto wrapup;
+    seek_status=fseek_m(stream,skip_local,SEEK_CUR);
+    if(seek_status != PASS_m)goto wrapup;
   }
   CheckMemory;
 
@@ -949,11 +949,13 @@ void CreatePartBoundFile(partdata *parti){
   FILE_m *stream=NULL;
   int one_local, version_local, nclasses_local;
   int i;
-  int count_read;
-  size_t returncode;
+  int returncode;
+  size_t seek_status;
   float time_local;
   int nparts_local, *numtypes_local = NULL, numtypes_temp_local[2];
   FILE *stream_out_local=NULL;
+  float *rvals_buffer=NULL;
+  size_t rvals_capacity=0;
 
   if(parti->reg_file == NULL)return;
   stream = fopen_m(NULL, parti->reg_file, "rb");
@@ -966,10 +968,10 @@ void CreatePartBoundFile(partdata *parti){
 
   FORTREAD_m(&one_local, 4, 1, stream);
   FORTREAD_m(&version_local, 4, 1, stream);
-  if(count_read != 1)goto wrapup;
+  if(returncode==0)goto wrapup;
 
   FORTREAD_m(&nclasses_local, 4, 1, stream);
-  if(count_read != 1)goto wrapup;
+  if(returncode==0)goto wrapup;
 
   NewMemory((void **)&numtypes_local, 2*nclasses_local*sizeof(int));
   numtypes_temp_local[0] = 0;
@@ -979,12 +981,12 @@ void CreatePartBoundFile(partdata *parti){
     int skip_local;
 
     FORTREAD_m(numtypes_temp_local, 4, 2, stream);
-    if(count_read != 2)goto wrapup;
+    if(returncode==0)goto wrapup;
     numtypes_local[2*i+0] = numtypes_temp_local[0];
     numtypes_local[2*i+1] = numtypes_temp_local[1];
     skip_local = 2*(numtypes_temp_local[0]+numtypes_temp_local[1])*(8+30);
-    returncode = fseek_m(stream, skip_local, SEEK_CUR);
-    if(returncode != PASS_m)goto wrapup;
+    seek_status = fseek_m(stream, skip_local, SEEK_CUR);
+    if(seek_status != PASS_m)goto wrapup;
   }
   CheckMemory;
 
@@ -993,31 +995,38 @@ void CreatePartBoundFile(partdata *parti){
 
     CheckMemory;
     FORTREAD_m(&time_local, 4, 1, stream);
-    if(count_read != 1)goto wrapup;
+    if(returncode==0)goto wrapup;
     fprintf(stream_out_local, "%f %i 1\n", time_local, nclasses_local);
 
     for(jj = 0; jj<nclasses_local; jj++){
       int skip_local, kk;
-      float *rvals_local;
 
       FORTREAD_m(&nparts_local, 4, 1, stream);
-      if(count_read != 1)goto wrapup;
+      if(returncode==0)goto wrapup;
 
       fprintf(stream_out_local, "%i %i\n", numtypes_local[2*jj], nparts_local);
       CheckMemory;
 
       skip_local = 4+NXYZ_COMP_PART*nparts_local*sizeof(float)+4; // skip over particle xyz coords
       skip_local += 4+nparts_local*sizeof(int)+4;                   // skip over tags
-      returncode = fseek_m(stream, skip_local, SEEK_CUR);
-      if(returncode != PASS_m)goto wrapup;
+      seek_status = fseek_m(stream, skip_local, SEEK_CUR);
+      if(seek_status != PASS_m)goto wrapup;
       CheckMemory;
       if(numtypes_local[2*jj]>0){
-        FORTREAD_mv((void **)&rvals_local, 4, nparts_local*numtypes_local[2*jj], stream);
-        if(count_read != nparts_local * numtypes_local[2 * jj])goto wrapup;
+        size_t nvalues = (size_t)nparts_local*numtypes_local[2*jj];
+        float empty_record;
+
+        if(nvalues>rvals_capacity){
+          if(NewResizeMemory(rvals_buffer, nvalues*sizeof(*rvals_buffer))==0)goto wrapup;
+          rvals_capacity = nvalues;
+        }
+        FORTREAD_m(nvalues>0 ? rvals_buffer : &empty_record, sizeof(*rvals_buffer), nvalues, stream);
+        if(returncode==0)goto wrapup;
       }
       CheckMemory;
       for(kk = 0; kk<numtypes_local[2*jj]; kk++){
         if(nparts_local>0){
+          const float *rvals_local = rvals_buffer+(size_t)kk*nparts_local;
           float valmin_local, valmax_local;
           int ii;
 
@@ -1032,7 +1041,6 @@ void CreatePartBoundFile(partdata *parti){
         else{
           fprintf(stream_out_local, "1.0 0.0\n");
         }
-        rvals_local += nparts_local;
       }
     }
     CheckMemory;
@@ -1042,6 +1050,7 @@ wrapup:
   fclose(stream_out_local);
   CheckMemory;
   FREEMEMORY(numtypes_local);
+  FREEMEMORY(rvals_buffer);
 }
 
 /* ------------------ CreatePartSizeFile ------------------------ */
@@ -1227,8 +1236,8 @@ void GetPartData(partdata *parti, int nf_all_arg, FILE_SIZE *file_size_arg){
   int *numtypes_local = NULL, *numtypescopy_local, *numpoints_local = NULL;
   int numtypes_temp_local[2];
   int count_local, count2_local, first_frame_local = 1;
-  int count_read;
-  size_t returncode;
+  int returncode;
+  size_t seek_status;
   float time_local;
   part5data *datacopy_local;
 
@@ -1242,13 +1251,13 @@ void GetPartData(partdata *parti, int nf_all_arg, FILE_SIZE *file_size_arg){
   if(stream==NULL)return;
 
   FORTREAD_m(&one_local,4,1,stream);
-  if(count_read!=1)goto wrapup;
+  if(returncode==0)goto wrapup;
 
   FORTREAD_m(&version_local, 4, 1, stream);
-  if(count_read!=1)goto wrapup;
+  if(returncode==0)goto wrapup;
 
   FORTREAD_m(&nclasses_local,4, 1, stream);
-  if(count_read!=1)goto wrapup;
+  if(returncode==0)goto wrapup;
 
   NewMemory((void **)&numtypes_local,2*nclasses_local*sizeof(int));
   NewMemory((void **)&numpoints_local,nclasses_local*sizeof(int));
@@ -1258,13 +1267,13 @@ void GetPartData(partdata *parti, int nf_all_arg, FILE_SIZE *file_size_arg){
   CheckMemory;
   for(class_index=0; class_index<nclasses_local; class_index++){
     FORTREAD_m(numtypes_temp_local,4,2,stream);
-    if(count_read!=2)goto wrapup;
+    if(returncode==0)goto wrapup;
 
     *numtypescopy_local++=numtypes_temp_local[0];
     *numtypescopy_local++=numtypes_temp_local[1];
     skip_local = 2*(numtypes_temp_local[0]+numtypes_temp_local[1])*(8 + 30);
-    returncode = fseek_m(stream,skip_local,SEEK_CUR);
-    if(returncode!=PASS_m)goto wrapup;
+    seek_status = fseek_m(stream,skip_local,SEEK_CUR);
+    if(seek_status!=PASS_m)goto wrapup;
   }
   CheckMemory;
 
@@ -1278,7 +1287,7 @@ void GetPartData(partdata *parti, int nf_all_arg, FILE_SIZE *file_size_arg){
     CheckMemory;
     if(count_local>=nf_all_arg)break;
     FORTREAD_m(&time_local,4,1,stream);
-    if(count_read!=1)goto wrapup;
+    if(returncode==0)goto wrapup;
 
     if((tload_step>1       && count_local%tload_step!=0)||
        (use_tload_begin==1 && time_local<global_scase.tload_begin-TEPS)||
@@ -1297,7 +1306,7 @@ void GetPartData(partdata *parti, int nf_all_arg, FILE_SIZE *file_size_arg){
     }
     for(class_index=0; class_index<nclasses_local; class_index++){
       FORTREAD_m(&nparts_local,4,1,stream);
-      if(count_read!=1)goto wrapup;
+      if(returncode==0)goto wrapup;
       numpoints_local[class_index] = nparts_local;
       skip_local=0;
       CheckMemory;
@@ -1305,10 +1314,10 @@ void GetPartData(partdata *parti, int nf_all_arg, FILE_SIZE *file_size_arg){
         float *xyz;
 
         FORTREAD_mv((void **)&xyz, 4, NXYZ_COMP_PART*nparts_local, stream);
+        if(returncode==0)goto wrapup;
         datacopy_local->xpos = xyz;
         datacopy_local->ypos = xyz +   nparts_local;
         datacopy_local->zpos = xyz + 2*nparts_local;
-        if(count_read!=NXYZ_COMP_PART*nparts_local)goto wrapup;
         CheckMemory;
       }
       else{
@@ -1321,7 +1330,7 @@ void GetPartData(partdata *parti, int nf_all_arg, FILE_SIZE *file_size_arg){
 
         sort_tags_local = datacopy_local->sort_tags;
         FORTREAD_mv((void **)&(datacopy_local->tags),4, nparts_local, stream);
-        if(count_read!=nparts_local)goto wrapup;
+        if(returncode ==0)goto wrapup;
         CheckMemory;
         if(nparts_local>0){
           for(j=0; j<nparts_local; j++){
@@ -1340,7 +1349,7 @@ void GetPartData(partdata *parti, int nf_all_arg, FILE_SIZE *file_size_arg){
           float *valmin_part, *valmax_part;
 
           FORTREAD_mv((void **)&(datacopy_local->rvals), 4, nparts_local*numtypes_local[2*class_index], stream);
-          if(count_read!=nparts_local*numtypes_local[2*class_index])goto wrapup;
+          if(returncode ==0)goto wrapup;
 
           valmin_part = parti->valmin_part;
           valmax_part = parti->valmax_part;
@@ -1374,8 +1383,8 @@ void GetPartData(partdata *parti, int nf_all_arg, FILE_SIZE *file_size_arg){
       CheckMemory;
 
       if(skip_local>0){
-        returncode = fseek_m(stream,skip_local,SEEK_CUR);
-        if(returncode!=PASS_m)goto wrapup;
+        seek_status = fseek_m(stream,skip_local,SEEK_CUR);
+        if(seek_status!=PASS_m)goto wrapup;
       }
       else{
         datacopy_local++;

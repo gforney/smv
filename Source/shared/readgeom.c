@@ -609,7 +609,7 @@ void ReadGeomFile2(geomdata *geomi){
 
 void ReadGeomHeader0(geomdata *geomi, int *geom_frame_index, int *ntimes_local){
   FILE_m *stream;
-  int count_read;
+  int returncode;
   int one=0;
   int nvertfaces[2];
   float times_local[2];
@@ -692,9 +692,9 @@ void ReadGeomHeader0(geomdata *geomi, int *geom_frame_index, int *ntimes_local){
   nt=0;
   for(;;){
     FORTREAD_m(times_local, 4, 2, stream);
-    if(count_read!=2)break;
+    if(returncode==0)break;
     FORTREAD_m(nvertfaces, 4, 2, stream);
-    if(count_read!=2)break;
+    if(returncode==0)break;
     nverts=nvertfaces[0];
     ntris=nvertfaces[1];
 
@@ -818,7 +818,7 @@ void ReadGeomHeader2(geomdata *geomi, int *ntimes_local){
 
 void ReadGeomHeader(geomdata *geomi, int *geom_frame_index, int *ntimes_local){
   FILE_m *stream;
-  int version, one=0, count_read;
+  int version, one=0, returncode;
 
   stream = fopen_m(NULL, geomi->file, "rb");
   if(stream==NULL){
@@ -827,7 +827,7 @@ void ReadGeomHeader(geomdata *geomi, int *geom_frame_index, int *ntimes_local){
   }
   FORTREAD_m(&one,4,1,stream);
   FORTREAD_m(&version, 4, 1, stream);
-  if(count_read != 1){
+  if(returncode==0){
     fclose_m(stream);
     *ntimes_local = -1;
     return;

@@ -141,8 +141,13 @@ size_t fread_m(void *ptr, size_t sizeval, size_t nvals, FILE_m *stream_m){
 /* ------------------ fread_mv ------------------------ */
 
 size_t fread_mv(void **ptr, size_t size, size_t nmemb, FILE_m *stream_m){
+  size_t remaining;
+
   if(stream_m->stream!=NULL)return 0;
-  *ptr= stream_m->buffer_loc;
+  if(stream_m->buffer_loc<stream_m->buffer_beg || stream_m->buffer_loc>stream_m->buffer_end)return 0;
+  remaining = stream_m->buffer_end-stream_m->buffer_loc;
+  if(size>0 && nmemb>remaining/size)return 0;
+  *ptr = stream_m->buffer_loc;
   stream_m->buffer_loc += size*nmemb;
   return nmemb;
 }

@@ -50,15 +50,15 @@ void GetSliceSizes(const char *slicefilenameptr, int time_frame, int *nsliceiptr
   float timeval, time_max;
   int idir, joff, koff, volslice;
   int count,countskip;
-  FILEBUFFER *SLICEFILE=NULL;
+  FILE_m *SLICEFILE=NULL;
+  int returncode;
   int ijk[6];
-  int returncode=0;
 
   *errorptr = 0;
   *ntimesptr = 0;
 
   if(SLICEFILE==NULL){
-    SLICEFILE = FOPEN_SLICE(slicefilenameptr, "rb");
+    SLICEFILE = fopen_m(NULL,(char *)slicefilenameptr, "rb");
   }
   if(SLICEFILE==NULL){
     *errorptr = 1;
@@ -66,9 +66,14 @@ void GetSliceSizes(const char *slicefilenameptr, int time_frame, int *nsliceiptr
   }
 
   *headersizeptr = 3*(4+30+4);
-  FSEEK_SLICE(SLICEFILE, *headersizeptr, SEEK_CUR);
+  fseek_m(SLICEFILE, *headersizeptr, SEEK_CUR);
 
-  FORT_SLICEREAD(ijk, 6, SLICEFILE);
+  FORTREAD_m(ijk, 4, 6, SLICEFILE);
+  if(returncode==0){
+    *errorptr = 1;
+    fclose_m(SLICEFILE);
+    return;
+  }
   ip1 = ijk[0];
   ip2 = ijk[1];
   jp1 = ijk[2];
@@ -95,7 +100,7 @@ void GetSliceSizes(const char *slicefilenameptr, int time_frame, int *nsliceiptr
     int loadframe;
 
     loadframe = 0;
-    FORT_SLICEREAD(&timeval, 1, SLICEFILE);
+    FORTREAD_m(&timeval, 4, 1, SLICEFILE);
     if(returncode==0)break;
     if((settmin_s_arg!=0&&timeval<tmin_s_arg)||timeval<=time_max){
     }
@@ -104,15 +109,15 @@ void GetSliceSizes(const char *slicefilenameptr, int time_frame, int *nsliceiptr
       time_max = timeval;
     }
     if(settmax_s_arg!=0&&timeval>tmax_s_arg){
-      FCLOSE_SLICE(SLICEFILE);
+      fclose_m(SLICEFILE);
       return;
     }
-    FSEEK_SLICE(SLICEFILE, *framesizeptr-12, SEEK_CUR);
+    fseek_m(SLICEFILE, *framesizeptr-12, SEEK_CUR);
     if(count%tload_step_arg==0){
       countskip++;
       if(time_frame>=0&&time_frame==countskip){
         *ntimesptr = *ntimesptr+1;
-        FCLOSE_SLICE(SLICEFILE);
+        fclose_m(SLICEFILE);
         *errorptr = 0;
         return;
       }
@@ -124,7 +129,7 @@ void GetSliceSizes(const char *slicefilenameptr, int time_frame, int *nsliceiptr
     count++;
   }
   *errorptr = 0;
-  FCLOSE_SLICE(SLICEFILE);
+  fclose_m(SLICEFILE);
 }
 
 /* ------------------ GetSliceData ------------------------ */
@@ -147,8 +152,8 @@ FILE_SIZE GetSliceData(slicedata *sd, const char *slicefilename, int time_frame,
   int iis1, iis2;
   int ijk[6];
   FILE_SIZE file_size;
-  FILEBUFFER *stream=NULL;
-  int returncode=0;
+  FILE_m *stream=NULL;
+  int returncode;
   float *qq;
   int nx, ny, nxy;
   int count_timeframe;
@@ -158,7 +163,7 @@ FILE_SIZE GetSliceData(slicedata *sd, const char *slicefilename, int time_frame,
   file_size = 0;
 
   if(stream==NULL){
-    stream = FOPEN_SLICE(slicefilename,"rb");
+    stream = fopen_m(NULL, (char *)slicefilename,"rb");
   }
   if(stream==NULL){
     printf(" the slice file %s does not exist\n", slicefilename);
@@ -166,12 +171,12 @@ FILE_SIZE GetSliceData(slicedata *sd, const char *slicefilename, int time_frame,
   }
 
   nsteps = 0;
-  FSEEK_SLICE(stream, 3*(4+30+4), SEEK_CUR);
+  fseek_m(stream, 3*(4+30+4), SEEK_CUR);
 
-  FORT_SLICEREAD(ijk, 6, stream);
+  FORTREAD_m(ijk, 4, 6, stream);
   file_size += (FILE_SIZE)(4 + 6*4 + 4);
   if(returncode==0){
-    FCLOSE_SLICE(stream);
+    fclose_m(stream);
     return file_size;
   }
 
@@ -228,7 +233,7 @@ FILE_SIZE GetSliceData(slicedata *sd, const char *slicefilename, int time_frame,
     size = 4+4+4;                     // time
     size += (4+4*nxsp*nysp*nzsp+4);   // slice data
     size *= time_frame;               // number of steps to skip over
-    FSEEK_SLICE(stream, size, SEEK_CUR);
+    fseek_m(stream, size, SEEK_CUR);
   }
   else{
     if(*ntimesptr!=ntimes_old_arg&&ntimes_old_arg>0){
@@ -239,7 +244,7 @@ FILE_SIZE GetSliceData(slicedata *sd, const char *slicefilename, int time_frame,
         size += 4+4+4;
         size += 4+4*nxsp*nysp*nzsp+4;
       }
-      FSEEK_SLICE(stream, size, SEEK_CUR);
+      fseek_m(stream, size, SEEK_CUR);
       nsteps = ntimes_old_arg;
     }
   }
@@ -250,7 +255,7 @@ FILE_SIZE GetSliceData(slicedata *sd, const char *slicefilename, int time_frame,
     if(time_frame>=0&&count_timeframe==1){
       break;
     }
-    FORT_SLICEREAD(&timeval, 1, stream);
+    FORTREAD_m(&timeval, 4, 1, stream);
     file_size += (FILE_SIZE)(4 + 4 + 4);
     if(returncode==0)break;
     if((settmin_s_arg!=0&&timeval<tmin_s_arg)){
@@ -261,7 +266,7 @@ FILE_SIZE GetSliceData(slicedata *sd, const char *slicefilename, int time_frame,
     }
     if(settmax_s_arg!=0&&timeval>tmax_s_arg)break;
     //    read(lu11, iostat = error)(((qq(i, j, k), i = 1, nxsp), j = 1, nysp), k = 1, nzsp)
-    FORT_SLICEREAD(qq, nxsp*nysp*nzsp, stream);
+    FORTREAD_m(qq, 4, nxsp*nysp*nzsp, stream);
     file_size += (FILE_SIZE)(4 + 4*nxsp*nysp*nzsp + 4);
     if(returncode==0||nsteps>=*ntimesptr)break;
     count++;
@@ -394,7 +399,7 @@ FILE_SIZE GetSliceData(slicedata *sd, const char *slicefilename, int time_frame,
   *js2ptr += joff;
   *ntimesptr = nsteps;
 
-  FCLOSE_SLICE(stream);
+  fclose_m(stream);
   FREEMEMORY(qq);
   return file_size;
 }

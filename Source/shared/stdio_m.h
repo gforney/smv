@@ -20,10 +20,20 @@ typedef struct {
 #endif
 
 #ifndef FORTREAD_m
-#define FORTREAD_m(a,b,c,d)  fseek_m(d,4,SEEK_CUR);count_read=fread_m(a,b,c,d);fseek_m(d,4,SEEK_CUR)
+#define FORTREAD_m(a,b,c,d) do { \
+  size_t fortread_count = (c); \
+  fseek_m((d), 4, SEEK_CUR); \
+  returncode = (fread_m((a), (b), fortread_count, (d)) == fortread_count); \
+  fseek_m((d), 4, SEEK_CUR); \
+} while(0)
 #endif
 #ifndef FORTREAD_mv
-#define FORTREAD_mv(a,b,c,d)  fseek_m(d,4,SEEK_CUR);count_read=fread_mv(a,b,c,d);fseek_m(d,4,SEEK_CUR)
+#define FORTREAD_mv(a,b,c,d) do { \
+  size_t fortread_count = (c); \
+  fseek_m((d), 4, SEEK_CUR); \
+  returncode = (fread_mv((a), (b), fortread_count, (d)) == fortread_count); \
+  fseek_m((d), 4, SEEK_CUR); \
+} while(0)
 #endif
 
 void   fclose_m(FILE_m *stream_m);

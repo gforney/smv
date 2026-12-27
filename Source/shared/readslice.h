@@ -7,9 +7,6 @@
 
 #include <string.h>
 
-#define SLICE_HEADER_SIZE 4
-#define SLICE_TRAILER_SIZE 4
-
 #define IJK_SLICE(i,j,k)      ( ((i)-sd->is1)*sd->nslicej*sd->nslicek + ((j)-sd->js1)*sd->nslicek + ((k)-sd->ks1) )
 
 #define SLICEVAL(i,j,k) (sd->qslice[IJK_SLICE((i), (j), (k))])
@@ -17,23 +14,6 @@
 #define SLICETEXTURE(val) ( CLAMP((val-valmin)/(valmax-valmin),0.001,0.999) )
 
 #define SLICECOLOR(cell_index) (4*CLAMP((int)(255.0*(sd->qslice[cell_index]-valmin)/(valmax-valmin)),0,255))
-
-#define FOPEN_SLICE(a,b)         FOPEN(a,b)
-#ifdef _WIN64
-#define FSEEK_SLICE(a,b,c)       _fseeki64(a,b,c)
-#define FTELL_SLICE(a)           _ftelli64(a)
-#else
-#define FSEEK_SLICE(a,b,c)       fseeko(a,b,c)
-#define FTELL_SLICE(a)           ftello(a)
-#endif
-#define FREAD_SLICE(a,b,c,d)     fread(a,b,c,d)
-#define FCLOSE_SLICE(a)          fclose(a)
-
-#define FORT_SLICEREAD(var,count,STREAM) \
-                           FSEEK_SLICE(STREAM,SLICE_HEADER_SIZE,SEEK_CUR);\
-                           returncode=FREAD_SLICE(var,4,count,STREAM);\
-                           if(returncode!=count)returncode=0;\
-                           FSEEK_SLICE(STREAM,SLICE_TRAILER_SIZE,SEEK_CUR)
 
 #define GET_VAL(U,VAL,n) \
          VAL=0.0; \

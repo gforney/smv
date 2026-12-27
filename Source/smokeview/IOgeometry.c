@@ -2048,7 +2048,7 @@ int GetGeomDataSize(char *filename, int *nvars, int time_frame, int *geom_offset
   FILE_m *stream = NULL;
   int nvars_local, ntimes_local;
   int iframe, geom_offset_index = 0, frame_start;
-  int count_read;
+  int returncode;
 
   *error = 1;
   *nvars = 0;
@@ -2076,9 +2076,9 @@ int GetGeomDataSize(char *filename, int *nvars, int time_frame, int *geom_offset
     int nvals[4], nskip;
 
     FORTREAD_m(&time, 4, 1, stream);
-    if(count_read != 1)break;
+    if(returncode==0)break;
     FORTREAD_m(nvals, 4, 4, stream);
-    if(count_read != 4)break;
+    if(returncode==0)break;
     nvert_s = nvals[0];
     nface_s = nvals[1];
     nvert_d = nvals[2];
@@ -2127,7 +2127,7 @@ FILE_SIZE GetGeomData(patchdata *patchi, char *filename, int load_flag, int ntim
   // if(ntri_dynamic>0) vals_1, ...vals_ntri_dynamic
 
   FILE_m *stream;
-  int count_read;
+  int returncode;
 
   *error = 1;
   if(filename==NULL)return 0;
@@ -2156,10 +2156,10 @@ FILE_SIZE GetGeomData(patchdata *patchi, char *filename, int load_flag, int ntim
     int nvals_local[4];
 
     FORTREAD_m(&time, 4, 1, stream);
-    if(count_read!=1)break;
+    if(returncode==0)break;
     if(time_frame==ALL_FRAMES||time_frame==iframe)times[count] = time;
     FORTREAD_m(nvals_local, 4, 4, stream);
-    if(count_read != 4)break;
+    if(returncode==0)break;
     nvert_s = nvals_local[0];
     ntri_s  = nvals_local[1];
     nvert_d = nvals_local[2];
@@ -2169,7 +2169,7 @@ FILE_SIZE GetGeomData(patchdata *patchi, char *filename, int load_flag, int ntim
     if(nvert_s > 0){
       if(time_frame == ALL_FRAMES || time_frame == iframe){
         FORTREAD_m(vals + nvars, 4, nvert_s, stream);
-        if(count_read!=nvert_s)break;
+        if(returncode==0)break;
         nvars += nvert_s;
       }
       else{
@@ -2179,7 +2179,7 @@ FILE_SIZE GetGeomData(patchdata *patchi, char *filename, int load_flag, int ntim
     if(ntri_s > 0){
       if(time_frame == ALL_FRAMES || time_frame == iframe){
         FORTREAD_m(vals + nvars, 4, ntri_s, stream);
-        if(count_read!=ntri_s)break;
+        if(returncode==0)break;
         nvars += ntri_s;
       }
       else{
@@ -2190,7 +2190,7 @@ FILE_SIZE GetGeomData(patchdata *patchi, char *filename, int load_flag, int ntim
     if(nvert_d > 0){
       if(time_frame == ALL_FRAMES || time_frame == iframe){
         FORTREAD_m(vals + nvars, 4, nvert_d, stream);
-        if(count_read!=nvert_d)break;
+        if(returncode==0)break;
         nvars += nvert_d;
       }
       else{
@@ -2200,7 +2200,7 @@ FILE_SIZE GetGeomData(patchdata *patchi, char *filename, int load_flag, int ntim
     if(ntri_d > 0){
       if(time_frame == ALL_FRAMES || time_frame == iframe){
         FORTREAD_m(vals + nvars, 4, ntri_d, stream);
-        if(count_read!=ntri_d)break;
+        if(returncode==0)break;
         nvars += ntri_d;
       }
       else{
@@ -2784,7 +2784,7 @@ FILE_SIZE ReadGeom0(geomdata *geomi, int load_flag, int type, int *geom_frame_in
   int nfloat_vals, nint_vals;
   int iframe, icount;
   FILE_SIZE return_filesize;
-  int count_read;
+  int returncode;
 
   FreeAllMemory(geomi->memory_id);
   geomi->geomlistinfo = NULL;
@@ -2857,7 +2857,7 @@ FILE_SIZE ReadGeom0(geomdata *geomi, int load_flag, int type, int *geom_frame_in
 
     if(iframe>=0){
       FORTREAD_m(times_local, 4, 2, stream);
-      if(count_read != 2)break;
+      if(returncode==0)break;
       return_filesize += 4+4+4;
 
       icount++;
@@ -2874,7 +2874,7 @@ FILE_SIZE ReadGeom0(geomdata *geomi, int load_flag, int type, int *geom_frame_in
       }
     }
     FORTREAD_m(nvertfacesvolumes, 4, 2, stream);
-    if(count_read != 2)break;
+    if(returncode==0)break;
     return_filesize += (4+8+4);
 
     nverts=nvertfacesvolumes[0];
@@ -2898,7 +2898,7 @@ FILE_SIZE ReadGeom0(geomdata *geomi, int load_flag, int type, int *geom_frame_in
       geomlisti->nverts=nverts;
 
       FORTREAD_m(xyz, 4, 3*nverts, stream);
-      if(count_read != 3 * nverts)break;
+      if(returncode==0)break;
       return_filesize += 4+3*nverts*4+4;
 
       for(ii=0; ii<nverts; ii++){
@@ -2920,11 +2920,11 @@ FILE_SIZE ReadGeom0(geomdata *geomi, int load_flag, int type, int *geom_frame_in
       geomlisti->ntriangles=ntris;
 
       FORTREAD_m(ijk, 4, 3*ntris, stream);
-      if(count_read != 3 * ntris)break;
+      if(returncode==0)break;
       return_filesize += 4+3*ntris*4+4;
 
       FORTREAD_m(surf_ind, 4, ntris, stream);
-      if(count_read != ntris)break;
+      if(returncode != ntris)break;
       return_filesize += 4+ntris*4+4;
 
       if(type==GEOM_ISO)offset=global_scase.surfcoll.nsurfinfo;
@@ -3440,7 +3440,7 @@ FILE_SIZE ReadGeom(geomdata *geomi, int load_flag, int type, int *geom_frame_ind
   FILE_m *stream;
   int version;
   int one=0;
-  int count_read;
+  int returncode;
   FILE_SIZE return_filesize=0;
 
   if(geomi->file == NULL)return 0;
@@ -3449,7 +3449,7 @@ FILE_SIZE ReadGeom(geomdata *geomi, int load_flag, int type, int *geom_frame_ind
   FORTREAD_m(&one,4,1,stream);
   FORTREAD_m(&version, 4, 1, stream);
   fclose_m(stream);
-  if(count_read!=1)return 0;
+  if(returncode==0)return 0;
   return_filesize = 2*(4+4+4);
 
   if(version<=1){

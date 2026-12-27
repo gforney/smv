@@ -1935,7 +1935,7 @@ FILE_SIZE ReadSmoke3D(int time_frame,int ifile_arg,int load_flag, int first_time
   float total_time;
   int error_local;
   FILE_m *SMOKE3DFILE=NULL;
-  int count_read;
+  int returncode;
   float read_time_local;
   int iii;
   int nframes_found_local=0;
@@ -1981,12 +1981,18 @@ FILE_SIZE ReadSmoke3D(int time_frame,int ifile_arg,int load_flag, int first_time
   int nxyz_local[8];
 
   FORTREAD_m(nxyz_local,4,8,SMOKE3DFILE);
-  if(count_read>0)count_read++;
-  if(smoke3di->version == 2){
+  if(returncode==1 && smoke3di->version == 2){
     float bounds_local[2];
     
     FORTREAD_m(bounds_local,4,2,SMOKE3DFILE);
     file_size_local +=4+2*8+4;
+  }
+  if(returncode==0){
+    if(smoke3di->stream == SMOKE3DFILE)smoke3di->stream = NULL;
+    fclose_m(SMOKE3DFILE);
+    SetupSmoke3D(smoke3di, UNLOAD, time_frame, &error_local);
+    *errorcode_arg = 1;
+    return 0;
   }
   file_size_local +=4+4*8+4;
   smoke3di->is1=nxyz_local[2];
@@ -2018,7 +2024,7 @@ FILE_SIZE ReadSmoke3D(int time_frame,int ifile_arg,int load_flag, int first_time
   for(i=frame_start_local; i<frame_end_local; i++){
     FORTREAD_m(&time_local,4,1,SMOKE3DFILE);
     file_size_local +=4+4+4;
-    if(feof_m(SMOKE3DFILE)!=0||(use_tload_end==1&&time_local>global_scase.tload_end)){
+    if(returncode==0||feof_m(SMOKE3DFILE)!=0||(use_tload_end==1&&time_local>global_scase.tload_end)){
       smoke3di->ntimes_full=i;
       smoke3di->ntimes=nframes_found_local;
       break;
@@ -2032,7 +2038,7 @@ FILE_SIZE ReadSmoke3D(int time_frame,int ifile_arg,int load_flag, int first_time
       FORTREAD_m(nchars_local, 4, 2, SMOKE3DFILE);
     }
     file_size_local += 4+2*4+4;
-    if(feof_m(SMOKE3DFILE)!=0){
+    if(returncode==0||feof_m(SMOKE3DFILE)!=0){
       smoke3di->ntimes_full=i;
       smoke3di->ntimes=nframes_found_local;
       break;
@@ -2040,8 +2046,13 @@ FILE_SIZE ReadSmoke3D(int time_frame,int ifile_arg,int load_flag, int first_time
     if(smoke3di->use_smokeframe[i]==1){
       float complevel_local;
 
+      FORTREAD_m(smoke3di->smokeframe_comp_list[iii],1,smoke3di->nchars_compressed_smoke[iii],SMOKE3DFILE);
+      if(returncode==0){
+        smoke3di->ntimes_full=i;
+        smoke3di->ntimes=nframes_found_local;
+        break;
+      }
       nframes_found_local++;
-      FORTREAD_m(smoke3di->smokeframe_comp_list[iii],1,smoke3di->nchars_compressed_smoke[iii],SMOKE3DFILE);;
       if(AllZeroRLE(smoke3di->smokeframe_comp_list[iii],smoke3di->nchars_compressed_smoke[iii])==1){
         smoke3di->frame_all_zeros[iii] = SMOKE3D_ZEROS_ALL;
       }
