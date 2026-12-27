@@ -1026,10 +1026,12 @@ void CreatePartBoundFile(partdata *parti){
       CheckMemory;
       for(kk = 0; kk<numtypes_local[2*jj]; kk++){
         if(nparts_local>0){
-          const float *rvals_local = rvals_buffer+(size_t)kk*nparts_local;
+          const float *rvals_local;
           float valmin_local, valmax_local;
           int ii;
 
+          if(rvals_buffer==NULL)goto wrapup;
+          rvals_local = rvals_buffer+(size_t)kk*nparts_local;
           valmin_local =  1000000000.0;
           valmax_local = -1000000000.0;
           for(ii = 0; ii<nparts_local; ii++){
