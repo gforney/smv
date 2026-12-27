@@ -799,8 +799,7 @@ FILE_SIZE ReadBoundaryBndf(int ifile, int load_flag, int *errorcode){
     FREEMEMORY(meshi->patch_times);
     FREEMEMORY(meshi->patch_times_map);
     if(reloading_bf == 0){
-      fclose_m(patchi->stream);
-      patchi->stream = NULL;
+      fclose_m(&patchi->stream);
     }
   }
 

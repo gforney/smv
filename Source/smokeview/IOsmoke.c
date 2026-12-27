@@ -1782,8 +1782,7 @@ int SetupSmoke3D(smoke3ddata *smoke3di, int load_flag, int iframe_arg, int *erro
     FREEMEMORY(mesh_smoke3d->merge_alpha);
     FREEMEMORY(mesh_smoke3d->merge_color);
     if(reloading_3dsmoke == 0){
-      fclose_m(smoke3di->stream);
-      smoke3di->stream = NULL;
+      fclose_m(&smoke3di->stream);
     }
   }
 
@@ -1994,7 +1993,7 @@ FILE_SIZE ReadSmoke3D(int time_frame,int ifile_arg,int load_flag, int first_time
   }
   if(returncode==0){
     if(smoke3di->stream == SMOKE3DFILE)smoke3di->stream = NULL;
-    fclose_m(SMOKE3DFILE);
+    fclose_m(&SMOKE3DFILE);
     SetupSmoke3D(smoke3di, UNLOAD, time_frame, &error_local);
     *errorcode_arg = 1;
     return 0;

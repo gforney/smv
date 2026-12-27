@@ -28,8 +28,7 @@ void ClosePartFiles(void){
 
     parti = global_scase.partinfo+i;
     if(reloading_particles == 0 && parti->loaded==1&&parti->stream!=NULL){
-      fclose_m(parti->stream);
-      parti->stream = NULL;
+      fclose_m(&parti->stream);
     }
   }
 }
@@ -835,7 +834,7 @@ void CreatePartSizeFileFromPart(char *part5file_arg, char *part5sizefile_arg, LI
   if(stream == NULL)return;
   streamout_local = FOPEN_2DIR(part5sizefile_arg, "w");
   if(streamout_local == NULL){
-    fclose_m(stream);
+    fclose_m(&stream);
     return;
   }
 
@@ -882,7 +881,7 @@ void CreatePartSizeFileFromPart(char *part5file_arg, char *part5sizefile_arg, LI
       fprintf(streamout_local, " %i\n", numpoints_local[i]);
     }
   }
-  fclose_m(stream);
+  fclose_m(&stream);
   fclose(streamout_local);
   FREEMEMORY(numtypes_local);
   FREEMEMORY(numpoints_local);
@@ -939,7 +938,7 @@ LINT GetPartHeaderOffset(partdata *parti_arg){
   wrapup:
   FREEMEMORY(numtypes_local);
   FREEMEMORY(numpoints_local);
-  fclose_m(stream);
+  fclose_m(&stream);
   return file_offset_local;
 }
 
@@ -962,7 +961,7 @@ void CreatePartBoundFile(partdata *parti){
   if(stream==NULL)return;
   if(parti->bound_file!=NULL)stream_out_local = FOPEN_2DIR(parti->bound_file, "w");
   if(stream_out_local==NULL){
-    fclose_m(stream);
+    fclose_m(&stream);
     return;
   }
 
@@ -1048,7 +1047,7 @@ void CreatePartBoundFile(partdata *parti){
     CheckMemory;
   }
 wrapup:
-  fclose_m(stream);
+  fclose_m(&stream);
   fclose(stream_out_local);
   CheckMemory;
   FREEMEMORY(numtypes_local);
@@ -1244,8 +1243,7 @@ void GetPartData(partdata *parti, int nf_all_arg, FILE_SIZE *file_size_arg){
   part5data *datacopy_local;
 
   if(reloading_particles == 0 && parti->stream!=NULL){
-    fclose_m(parti->stream);
-    parti->stream = NULL;
+    fclose_m(&parti->stream);
   }
   stream = fopen_m(parti->stream, parti->reg_file, "rbm");
   *file_size_arg = GetFileSizeSMV(parti->reg_file);
@@ -2053,8 +2051,7 @@ FILE_SIZE ReadPart(char *file_arg, int ifile_arg, int load_flag, int *errorcode_
   }
   ThreadUnlock(partload_threads);
   if(reloading_particles == 0 && cache_part_data==0){
-    fclose_m(parti->stream);
-    parti->stream = NULL;
+    fclose_m(&parti->stream);
   }
 
   PrintMemoryInfo;

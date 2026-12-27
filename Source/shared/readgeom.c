@@ -719,7 +719,7 @@ void ReadGeomHeader0(geomdata *geomi, int *geom_frame_index, int *ntimes_local){
     nt++;
   }
   *ntimes_local=nt;
-  fclose_m(stream);
+  fclose_m(&stream);
 }
 
 /* ------------------ ReadGeomHeader2 ------------------------ */
@@ -828,11 +828,11 @@ void ReadGeomHeader(geomdata *geomi, int *geom_frame_index, int *ntimes_local){
   FORTREAD_m(&one,4,1,stream);
   FORTREAD_m(&version, 4, 1, stream);
   if(returncode==0){
-    fclose_m(stream);
+    fclose_m(&stream);
     *ntimes_local = -1;
     return;
   }
-  fclose_m(stream);
+  fclose_m(&stream);
 
   if(version <= 1){
     ReadGeomHeader0(geomi, geom_frame_index, ntimes_local);

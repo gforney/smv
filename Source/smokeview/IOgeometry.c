@@ -2096,7 +2096,7 @@ int GetGeomDataSize(char *filename, int *nvars, int time_frame, int *geom_offset
     if(geom_offset_flag != NULL && *geom_offset_flag == GET_GEOM_OFFSETS && time_frame == iframe)break;
     if(fseek_m(stream, nskip, SEEK_CUR) != 0)break;
   }
-  fclose_m(stream);
+  fclose_m(&stream);
   *nvars = nvars_local;
   if(geom_offset_flag != NULL && *geom_offset_flag == BUILD_GEOM_OFFSETS)*geom_offset_flag = geom_offset_index;
   return ntimes_local;
@@ -2213,7 +2213,7 @@ FILE_SIZE GetGeomData(patchdata *patchi, char *filename, int load_flag, int ntim
     }
     if(time_frame==ALL_FRAMES)count++;
   }
-  fclose_m(stream);
+  fclose_m(&stream);
   return file_size;
 }
 
@@ -2960,7 +2960,7 @@ FILE_SIZE ReadGeom0(geomdata *geomi, int load_flag, int type, int *geom_frame_in
   }
   geomi->loaded = 1;
   geomi->display=1;
-  fclose_m(stream);
+  fclose_m(&stream);
   return return_filesize;
 }
 
@@ -3448,7 +3448,7 @@ FILE_SIZE ReadGeom(geomdata *geomi, int load_flag, int type, int *geom_frame_ind
   if(stream == NULL)return 0;
   FORTREAD_m(&one,4,1,stream);
   FORTREAD_m(&version, 4, 1, stream);
-  fclose_m(stream);
+  fclose_m(&stream);
   if(returncode==0)return 0;
   return_filesize = 2*(4+4+4);
 
