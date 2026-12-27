@@ -3351,6 +3351,7 @@ void LoadUnloadMenu(int value){
 
     //*** reload 3d smoke files
 
+    reloading_3dsmoke = 1;
     for(i=0; i<global_scase.smoke3dcoll.nsmoke3dinfo; i++){
       smoke3ddata *smoke3di;
 
@@ -3360,6 +3361,7 @@ void LoadUnloadMenu(int value){
         ReadSmoke3D(ALL_SMOKE_FRAMES, i, LOAD, FIRST_TIME, &errorcode);
       }
     }
+    reloading_3dsmoke = 0;
 
     //*** reload particle files
 

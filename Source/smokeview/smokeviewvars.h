@@ -1343,6 +1343,7 @@ SVEXTERN float min_gridcell_size;
 
 SVEXTERN int SVDECL(reloading_particles, 0);
 SVEXTERN int SVDECL(reloading_bf, 0);
+SVEXTERN int SVDECL(reloading_3dsmoke, 0);
 
 SVEXTERN int SVDECL(menustatus,GLUT_MENU_NOT_IN_USE);
 SVEXTERN int SVDECL(visTimeZone,1), SVDECL(visTimeParticles,1), SVDECL(visTimeSlice,1), SVDECL(visTimeBoundary,1);
