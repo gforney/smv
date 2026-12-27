@@ -9,7 +9,7 @@ typedef struct {
   char *file;
   FILE *stream;
   unsigned char *buffer_loc, *buffer_beg, *buffer_end;
-  FILE_SIZE nbuffer;
+  FILE_SIZE nbuffer, nread;
 } FILE_m;
 
 #define PASS_m 0

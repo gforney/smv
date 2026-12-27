@@ -8,10 +8,11 @@
 
 /* ------------------ GetFileBuffer ------------------------ */
 
-unsigned char *GetFileBuffer(char *file, unsigned char *buffer, FILE_SIZE nbuffer){
+unsigned char *GetFileBuffer(char *file, unsigned char *buffer, FILE_SIZE nbuffer, FILE_SIZE *nread){
   FILE_SIZE nfilesize;
   unsigned char *newbuffer=NULL;
 
+  *nread = 0;
   if(file == NULL)return NULL;
   nfilesize = GetFileSizeSMV(file);
   if(nfilesize == 0)return NULL;
@@ -36,7 +37,7 @@ unsigned char *GetFileBuffer(char *file, unsigned char *buffer, FILE_SIZE nbuffe
     return NULL;
   }
   if(nbuffer>0)fseek(stream, nbuffer, SEEK_SET);
-  fread(newbuffer+nbuffer, (FILE_SIZE)1, (FILE_SIZE)(nfilesize-nbuffer), stream);
+  *nread = fread(newbuffer+nbuffer, (FILE_SIZE)1, (FILE_SIZE)(nfilesize-nbuffer), stream);
   fclose(stream);
   return newbuffer;
 }
@@ -48,7 +49,7 @@ FILE_m *fopen_m(FILE_m *stream_m_in, char *file, char *mode){
   FILE *stream;
   unsigned char *buffer;
   char  *m_file=NULL;
-  FILE_SIZE nbuffer;
+  FILE_SIZE nbuffer, nread=0;
 
   if(file==NULL||strlen(file)==0||mode==NULL)return NULL;
   if(strcmp(mode, "rb")!=0&&strcmp(mode, "rbm")!=0)return NULL;
@@ -63,9 +64,10 @@ FILE_m *fopen_m(FILE_m *stream_m_in, char *file, char *mode){
     stream_m->buffer_beg = NULL;
     stream_m->buffer_end = NULL;
     strcpy(m_file, file);
-    stream_m->file = m_file;
-    stream_m->stream = NULL;
+    stream_m->file    = m_file;
+    stream_m->stream  = NULL;
     stream_m->nbuffer = 0;
+    stream_m->nread   = 0;
   }
   else{
     stream_m = stream_m_in;
@@ -89,17 +91,30 @@ FILE_m *fopen_m(FILE_m *stream_m_in, char *file, char *mode){
     return NULL;
   }
 
-  buffer = GetFileBuffer(file, stream_m->buffer_beg , stream_m->nbuffer);
+  buffer = GetFileBuffer(file, stream_m->buffer_beg , stream_m->nbuffer, &nread);
   if(buffer == NULL){
     FREEMEMORY(stream_m);
     FREEMEMORY(m_file);
     return NULL;
   }
 
+#define pp_MEMIO_DEBUG
+#ifdef pp_MEMIO_DEBUG
+  if(nread > 1000000000){
+    PRINTF("file: %s loaded %.1f GB\n", file, (float)nread / 1000000000);
+  }
+  else if(nread > 1000000){
+    PRINTF("file: %s loaded %.1f MB\n", file, (float)nread / 1000000., nread);
+  }
+  else{
+    PRINTF("file: %s loaded %.0f kB\n", file, (float)nread / 1000.);
+  }
+#endif
   stream_m->buffer_loc = buffer;
   stream_m->buffer_beg = buffer;
   stream_m->buffer_end = buffer+nbuffer;
   stream_m->nbuffer    = nbuffer;
+  stream_m->nread      = nread;
   stream_m->file       = m_file;
   stream_m->stream     = NULL;
   return stream_m;
