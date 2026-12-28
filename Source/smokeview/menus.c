@@ -333,16 +333,9 @@ void PrintFileLoadTimes(int file_count, FILE_SIZE load_size, float load_time){
         sprintf(crate, "%.2f Kbs", rate);
       }
     }
-    if(load_size > 1000000000){
-      PRINTF("Loaded %.2f GB in %.2f s (%s)\n", (float)load_size / 1000000000., load_time, crate);
-    }
-    else if(load_size > 1000000){
-      PRINTF("Loaded %.2f MB in %.2f s (%s)\n", (float)load_size / 1000000., load_time, crate);
-    }
-    else{
-      PRINTF("Loaded %.2f kB in %.2f s (%s)\n", (float)load_size / 1000., load_time, crate);
-    }
-    printf("\n");
+    char size_label[255];
+      
+    PRINTF("Loaded %s in %.2f s (%s)\n", GetFileSizeLabel(load_size, size_label), load_time, crate);
   }
 }
 
@@ -4037,15 +4030,9 @@ void LoadParticleMenu(int value){
         parti = global_scase.partinfo + i;
         total_size += GetFileSizeSMV(parti->reg_file);
       }
-      if(total_size > 1000000000){
-        PRINTF("%.1f GB\n", (float)total_size / 1000000000.);
-      }
-      else if(total_size > 1000000){
-        PRINTF("%.1f MB\n", (float)total_size / 1000000.);
-      }
-      else{
-        PRINTF("%.0f kB\n", (float)total_size / 1000.);
-      }
+      char total_size_label[255];
+
+      PRINTF("%s\n", GetFileSizeLabel(total_size, total_size_label));
     }
     else{
       if(scriptoutstream!=NULL){
@@ -4545,16 +4532,10 @@ void LoadSmoke3DMenu(int value){
           }
         }
         if(smoke_type != NULL){
+          char size_label[255];
+
           printf("  %s: ", smoke_type);
-          if(total_size > 1000000000){
-            PRINTF("%.1f GB\n", (float)total_size / 1000000000.);
-          }
-          else if(total_size > 1000000){
-            PRINTF("%.1f MB\n", (float)total_size / 1000000.);
-          }
-          else{
-            PRINTF("%.0f kB\n", (float)total_size / 1000.);
-          }
+          PRINTF("%s\n", GetFileSizeLabel(total_size, size_label));
         }
       }
     }
@@ -5018,17 +4999,12 @@ void LoadMultiSliceMenu(int value){
       }
       if(last_slice >= 0){
         total_size = LoadAllMSlices(last_slice, mslicei);
+
         if(compute_slice_file_sizes == 1){
+          char size_label[255];
+
           PRINTF(" file size: ");
-          if(total_size > 1000000000){
-            PRINTF("%.1f GB\n", (float)total_size / 1000000000.);
-          }
-          else if(total_size > 1000000){
-            PRINTF("%.1f MB\n", (float)total_size / 1000000.);
-          }
-          else{
-            PRINTF("%.0f kB\n", (float)total_size / 1000.);
-          }
+          PRINTF("%s\n", GetFileSizeLabel(total_size, size_label));
           PRINTF(" load time: %f s\n", (float)total_size * 8.0 / 1000000000.0);
           PRINTF("   (assuming a gigabit network connection)\n");
         }

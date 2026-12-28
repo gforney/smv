@@ -2204,15 +2204,9 @@ void ScriptLoadSliceRender(scriptdata *scripti){
 
     if(frame_current<frames_total){
       PRINTF("files: %i, ", count);
-      if(total_slice_size>1000000000){
-        PRINTF("file size: %.1f GB, load time: %.1f s\n", (float)total_slice_size/1000000000., slice_load_time);
-      }
-      else if(total_slice_size>1000000){
-        PRINTF("file size: %.1f MB, load time: %.1f s\n", (float)total_slice_size/1000000., slice_load_time);
-      }
-      else{
-        PRINTF("file size: %.0f KB, load time: %.1f s\n", (float)total_slice_size/1000., slice_load_time);
-      }
+
+      char size_label[255];
+      PRINTF("file size: %s, load time: %.1f s\n", GetFileSizeLabel(total_slice_size, size_label), slice_load_time);
     }
     break;
   }
@@ -2320,16 +2314,10 @@ void ScriptLoadSmokeRender(scriptdata *scripti){
   STOP_TIMER(smoke_load_time);
 
   if(frame_current<frames_total){
+    char size_label[255];
+
     PRINTF("files: %i, ", count);
-    if(total_smokefile_size >1000000000){
-      PRINTF("file size: %.1f GB, load time: %.1f s\n", (float)total_smokefile_size /1000000000., smoke_load_time);
-    }
-    else if(total_smokefile_size >1000000){
-      PRINTF("file size: %.1f MB, load time: %.1f s\n", (float)total_smokefile_size /1000000., smoke_load_time);
-    }
-    else{
-      PRINTF("file size: %.0f KB, load time: %.1f s\n", (float)total_smokefile_size /1000., smoke_load_time);
-    }
+    PRINTF("file size: %s, load time: %.1f s\n", GetFileSizeLabel(total_smokefile_size, size_label), smoke_load_time);
   }
   if(valid_frame==1&&count==0){
     fprintf(stderr,  "*** Error: 3D smoke files of type %s, frame %i failed to load\n", scripti->cval, frame_current);

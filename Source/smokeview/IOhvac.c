@@ -91,15 +91,10 @@ void ReadHVACData(int flag){
 
     STOP_TIMER(total_time);
     PRINTF("\nLoading %s\n", global_scase.hvaccoll.hvacductvalsinfo->file);
-    if(file_size > 1000000000){
-      PRINTF("Loaded %.1f GB/%.1f s\n", (float)file_size / 1000000000., total_time);
-    }
-    else if(file_size > 1000000){
-      PRINTF("Loaded %.1f MB/%.1f s\n", (float)file_size / 1000000., total_time);
-    }
-    else{
-      PRINTF("Loaded %.0f KB/%.1f s\n", (float)file_size / 1000., total_time);
-    }
+
+    char size_label[255];
+
+    PRINTF("Loaded %s/%.1f s\n", GetFileSizeLabel(file_size, size_label), total_time);
     global_scase.hvaccoll.hvacductvalsinfo->loaded = 1;
   }
   if(flag == BOUNDS_ONLY){
