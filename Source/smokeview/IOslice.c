@@ -3365,15 +3365,19 @@ FILE_SIZE ReadSlice(const char *file, int ifile, int time_frame, float *time_val
   STOP_TIMER(total_time);
 
   if(time_frame==ALL_FRAMES&&load_flag != RESETBOUNDS){
-    if(file_size>1000000000){
-      PRINTF("Loaded %.1f GB/%.1f s\n", (float)file_size / 1000000000., total_time);
+    char filesize_label[256], fileloaded_label[256];
+
+    GetFileSizeLabel(file_size, filesize_label);
+    strcpy(fileloaded_label, filesize_label);
+    if(sd->stream != NULL && file_size != sd->stream->nread){
+      GetFileSizeLabel(sd->stream->nread, fileloaded_label);
     }
-    else if(file_size>1000000){
-      PRINTF("Loaded %.1f MB/%.1f s\n", (float)file_size / 1000000., total_time);
+
+    PRINTF("Loaded %s/%.1f s", fileloaded_label, total_time);
+    if(strcmp(filesize_label, fileloaded_label) != 0){
+      PRINTF(", total size  %s, ", filesize_label);
     }
-    else{
-      PRINTF("Loaded %.0f KB/%.1f s\n", (float)file_size / 1000., total_time);
-    }
+    PRINTF("\n");
   }
   update_flipped_colorbar=1;
 

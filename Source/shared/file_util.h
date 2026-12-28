@@ -159,6 +159,7 @@ EXTERNCPP int FFLUSH(void);
 EXTERNCPP int PRINTF(const char *format, ...);
 EXTERNCPP void SetStdOut(FILE *stream);
 EXTERNCPP char *GetFloatFileSizeLabel(float size, char *sizelabel);
+EXTERNCPP char *GetFileSizeLabel(FILE_SIZE filesize, char *label);
 EXTERNCPP int HaveProg(char *prog);
 EXTERNCPP unsigned int StreamCopy(FILE *stream_in, FILE *stream_out, int flag);
 EXTERNCPP void FullFile(char *fileout, char *dir, char *file);

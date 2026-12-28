@@ -2071,15 +2071,20 @@ FILE_SIZE ReadPart(char *file_arg, int ifile_arg, int load_flag, int *errorcode_
       PRINT_TIMER(finalize_part, "FinalizePartLoad");
     }
     STOP_TIMER(load_time_local);
-    if(file_size_local>1000000000){
-      PRINTF("Loaded %.1f GB/%.1f s\n", (float)file_size_local/1000000000., load_time_local);
+
+    char filesize_label[256], fileloaded_label[256];
+
+    GetFileSizeLabel(file_size_local, filesize_label);
+    strcpy(fileloaded_label, filesize_label);
+    if(parti->stream != NULL && file_size_local != parti->stream->nread){
+      GetFileSizeLabel(parti->stream->nread, fileloaded_label);
     }
-    else if(file_size_local>1000000){
-      PRINTF("Loaded %.1f MB/%.1f s\n", (float)file_size_local/1000000., load_time_local);
+
+    PRINTF("Loaded %s/%.1f s", fileloaded_label, load_time_local);
+    if(strcmp(filesize_label, fileloaded_label) != 0){
+      PRINTF(", total size  %s, ", filesize_label);
     }
-    else{
-      PRINTF("Loaded %.0f kB/%.1f s\n", (float)file_size_local/1000., load_time_local);
-    }
+    PRINTF("\n");
     update_part_bounds = 1;
   }
   return file_size_local;

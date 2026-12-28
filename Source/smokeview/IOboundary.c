@@ -1635,15 +1635,19 @@ FILE_SIZE ReadBoundaryBndf(int ifile, int load_flag, int *errorcode){
 
   STOP_TIMER(total_time);
 
-  if(return_filesize > 1000000000){
-    PRINTF("Loaded %.1f GB in %.1f s\n", (float)return_filesize / 1000000000., total_time);
+  char filesize_label[256], fileloaded_label[256];
+
+  GetFileSizeLabel(return_filesize, filesize_label);
+  strcpy(fileloaded_label, filesize_label);
+  if(patchi->stream != NULL && return_filesize != patchi->stream->nread){
+    GetFileSizeLabel(patchi->stream->nread, fileloaded_label);
   }
-  else if(return_filesize > 1000000){
-    PRINTF("Loaded %.1f MB in %.1f s\n", (float)return_filesize / 1000000., total_time);
+
+  PRINTF("Loaded %s/%.1f s", fileloaded_label, total_time);
+  if(strcmp(filesize_label, fileloaded_label) != 0){
+    PRINTF(", total size  %s, ", filesize_label);
   }
- else{
-   PRINTF("Loaded %.0f kB in %.1f s\n", (float)return_filesize / 1000., total_time);
-  }
+  PRINTF("\n");
   update_patch_bounds = ifile;
 
   GLUTPOSTREDISPLAY;

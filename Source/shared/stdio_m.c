@@ -98,18 +98,6 @@ FILE_m *fopen_m(FILE_m *stream_m_in, char *file, char *mode){
     return NULL;
   }
 
-#define pp_MEMIO_DEBUG
-#ifdef pp_MEMIO_DEBUG
-  if(nread > 1000000000){
-    PRINTF("file: %s loaded %.1f GB\n", file, (float)nread / 1000000000);
-  }
-  else if(nread > 1000000){
-    PRINTF("file: %s loaded %.1f MB\n", file, (float)nread / 1000000., nread);
-  }
-  else{
-    PRINTF("file: %s loaded %.0f kB\n", file, (float)nread / 1000.);
-  }
-#endif
   stream_m->buffer_loc = buffer;
   stream_m->buffer_beg = buffer;
   stream_m->buffer_end = buffer+nbuffer;

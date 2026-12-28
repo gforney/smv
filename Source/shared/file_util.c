@@ -1348,3 +1348,18 @@ char *Which(char *progname, char **fullprognameptr){
   FREEMEMORY(prognamecopy);
   return NULL;
 }
+
+/* ------------------ GetFileSizeLabel ------------------------ */
+
+char *GetFileSizeLabel(FILE_SIZE filesize, char *label){
+  if(filesize >= 1000000000){
+    sprintf(label, "%.1f GB", (float)filesize / 1000000000.);
+  }
+  else if(filesize >= 1000000){
+    sprintf(label, "%.1f MB", (float)filesize / 1000000.);
+  }
+  else{
+    sprintf(label, "%.1f kB", (float)filesize / 1000.);
+  }
+  return label;
+}
