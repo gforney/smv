@@ -3329,7 +3329,6 @@ void LoadUnloadMenu(int value){
 
     file_count=0;
     load_size=0;
-    load_time=0.0;
 
     START_TIMER(load_time);
     reloading_bf = 1;
@@ -3358,7 +3357,6 @@ void LoadUnloadMenu(int value){
 
     file_count=0;
     load_size=0;
-    load_time=0.0;
 
     START_TIMER(load_time);
     reloading_3dsmoke = 1;
