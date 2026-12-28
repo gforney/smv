@@ -3068,15 +3068,11 @@ void ReloadAllVectorSliceFiles(int load_flag){
 
 void ReloadAllSliceFiles(int load_flag){
   int ii;
-  int file_count = 0;
-  float load_size = 0.0;
-  float load_time;
   slicedata **reload_slicelist;
 
   if(global_scase.slicecoll.nsliceinfo == 0)return;
   NewMemory((void **)&reload_slicelist, global_scase.slicecoll.nsliceinfo*sizeof(slicedata *));
   slicefile_labelindex_save = slicefile_labelindex;
-  START_TIMER(load_time);
 
   for(ii=0; ii<global_scase.slicecoll.nsliceinfo; ii++){
     slicedata *slicei;
@@ -3099,16 +3095,14 @@ void ReloadAllSliceFiles(int load_flag){
     i = slicei-global_scase.slicecoll.sliceinfo;
 
     if(slicei->slice_filetype == SLICE_GEOM){
-      load_size+=ReadGeomData(slicei->patchgeom, slicei, LOAD, ALL_FRAMES, NULL, 0, &errorcode);
+      ReadGeomData(slicei->patchgeom, slicei, LOAD, ALL_FRAMES, NULL, 0, &errorcode);
     }
     else{
-      load_size += ReadSlice(slicei->file, i, ALL_FRAMES, NULL, LOAD, DEFER_SLICECOLOR, &errorcode);
+      ReadSlice(slicei->file, i, ALL_FRAMES, NULL, LOAD, DEFER_SLICECOLOR, &errorcode);
     }
-    file_count++;
   }
-  STOP_TIMER(load_time);
   FREEMEMORY(reload_slicelist);
-  PrintFileLoadTimes(file_count,load_size,load_time);
+  //PrintFileLoadTimes(file_count,load_size,load_time);
   slicefile_labelindex = slicefile_labelindex_save;
 }
 
@@ -4102,7 +4096,6 @@ void LoadParticleMenu(int value){
           }
           STOP_TIMER(part_load_time);
           printf("\n");
-          PrintFileLoadTimes(part_file_count,part_load_size,part_load_time);
           if(have_particles==0)printf("***warning: particle files have no particles\n");
         }
 

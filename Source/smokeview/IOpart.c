@@ -2080,9 +2080,9 @@ FILE_SIZE ReadPart(char *file_arg, int ifile_arg, int load_flag, int *errorcode_
       GetFileSizeLabel(parti->stream->nread, fileloaded_label);
     }
 
-    PRINTF("Loaded %s/%.1f s", fileloaded_label, load_time_local);
+    PRINTF("Loaded: %s/%.1f s", fileloaded_label, load_time_local);
     if(strcmp(filesize_label, fileloaded_label) != 0){
-      PRINTF(", total size  %s, ", filesize_label);
+      PRINTF(", File size:  %s, ", filesize_label);
     }
     PRINTF("\n");
     update_part_bounds = 1;

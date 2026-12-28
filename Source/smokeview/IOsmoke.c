@@ -2101,7 +2101,7 @@ FILE_SIZE ReadSmoke3D(int time_frame,int ifile_arg,int load_flag, int first_time
   }
   STOP_TIMER(total_time);
   if(time_frame==ALL_SMOKE_FRAMES){
-    char filesize_label[256], max_label[256], fileloaded_label[256];
+    char filesize_label[256], fileloaded_label[256];
 
     GetFileSizeLabel(file_size_local, filesize_label);
     strcpy(fileloaded_label, filesize_label);
@@ -2109,13 +2109,10 @@ FILE_SIZE ReadSmoke3D(int time_frame,int ifile_arg,int load_flag, int first_time
       GetFileSizeLabel(smoke3di->stream->nread, fileloaded_label);
     }
 
-    PRINTF("Loaded %s/%.1f s", fileloaded_label, total_time);
+    PRINTF("Loaded: %s/%.1f s", fileloaded_label, total_time);
     if(strcmp(filesize_label, fileloaded_label) != 0){
-      PRINTF(", total size  %s, ", filesize_label);
+      PRINTF(", File size:  %s\n", filesize_label);
     }
-
-    Float2String(max_label, smoke3di->maxval, 4, 0);
-    PRINTF(" - max: %s\n", max_label);
     PrintMemoryInfo;
   }
   if(smoke3di->extinct>0.0){
