@@ -310,6 +310,7 @@ EXTERNCPP void _Sniff_Errors(const char *whereat, const char *file, int line);
 #define TMAX 1000000000.0
 
 #define PARTFILE_LOADALL   -11
+
 #define PARTFILE_RELOADALL -12
 
 #define FIRST_TIME     1

@@ -148,7 +148,6 @@ void LoadBoundaryMenu2(int var);
 
 #define MENU_PARTICLE_UNLOAD_ALL -1
 #define MENU_PARTICLE_DUMMY -2
-#define MENU_PARTICLE_ALLMESHES -11
 
 #define MENU_AVATAR_DEFINED -1
 
@@ -3062,11 +3061,15 @@ void ReloadAllVectorSliceFiles(int load_flag){
 void ReloadAllSliceFiles(int load_flag){
   int ii;
   slicedata **reload_slicelist;
+  int file_count = 0;
+  FILE_SIZE load_size = 0;
+  float load_time = 0.0;
 
   if(global_scase.slicecoll.nsliceinfo == 0)return;
   NewMemory((void **)&reload_slicelist, global_scase.slicecoll.nsliceinfo*sizeof(slicedata *));
   slicefile_labelindex_save = slicefile_labelindex;
 
+  START_TIMER(load_time);
   for(ii=0; ii<global_scase.slicecoll.nsliceinfo; ii++){
     slicedata *slicei;
 
@@ -3087,15 +3090,18 @@ void ReloadAllSliceFiles(int load_flag){
     if(slicei==NULL)continue;
     i = slicei-global_scase.slicecoll.sliceinfo;
 
+    file_count++;
     if(slicei->slice_filetype == SLICE_GEOM){
-      ReadGeomData(slicei->patchgeom, slicei, LOAD, ALL_FRAMES, NULL, 0, &errorcode);
+      load_size += ReadGeomData(slicei->patchgeom, slicei, LOAD, ALL_FRAMES, NULL, 0, &errorcode);
     }
     else{
       ReadSlice(slicei->file, i, ALL_FRAMES, NULL, LOAD, DEFER_SLICECOLOR, &errorcode);
+      load_size += slicei->stream->nread;
     }
   }
+  STOP_TIMER(load_time);
   FREEMEMORY(reload_slicelist);
-  //PrintFileLoadTimes(file_count,load_size,load_time);
+  PrintFileLoadTimes(file_count,load_size,load_time);
   slicefile_labelindex = slicefile_labelindex_save;
 }
 
@@ -3205,6 +3211,7 @@ void LoadUnloadMenu(int value){
 
   float load_time;
   int load_flag;
+  FILE_SIZE load_size=0;
 
   if(value==MENU_DUMMY)return;
   GLUTSETCURSOR(GLUT_CURSOR_WAIT);
@@ -3320,6 +3327,11 @@ void LoadUnloadMenu(int value){
 
     //*** reload boundary files
 
+    file_count=0;
+    load_size=0;
+    load_time=0.0;
+
+    START_TIMER(load_time);
     reloading_bf = 1;
     for(i = 0; i < global_scase.npatchinfo; i++){
       patchdata *patchi;
@@ -3328,6 +3340,8 @@ void LoadUnloadMenu(int value){
       assert(patchi->loaded==0||patchi->loaded==1);
       if(patchi->loaded == 1){
         ReadBoundary(i, LOAD,&errorcode);
+        file_count++;
+        load_size += patchi->stream->nread;
       }
       if(show_boundaryfiles_interior == 1){
         ShowBoundaryMenu(SHOW_INTERIOR_WALL_MENU);
@@ -3337,20 +3351,31 @@ void LoadUnloadMenu(int value){
       }
     }
     reloading_bf = 0;
+    STOP_TIMER(load_time);
+    PrintFileLoadTimes(file_count, load_size, load_time);
 
     //*** reload 3d smoke files
 
+    file_count=0;
+    load_size=0;
+    load_time=0.0;
+
+    START_TIMER(load_time);
     reloading_3dsmoke = 1;
     for(i=0; i<global_scase.smoke3dcoll.nsmoke3dinfo; i++){
       smoke3ddata *smoke3di;
 
       smoke3di = global_scase.smoke3dcoll.smoke3dinfo + i;
       if(smoke3di->request_load==1){
+        file_count++;
         ReadSmoke3D(ALL_SMOKE_FRAMES, i, UNLOAD, FIRST_TIME, &errorcode);
         ReadSmoke3D(ALL_SMOKE_FRAMES, i, LOAD, FIRST_TIME, &errorcode);
+        load_size += smoke3di->stream->nread;
       }
     }
     reloading_3dsmoke = 0;
+    STOP_TIMER(load_time);
+    PrintFileLoadTimes(file_count, load_size, load_time);
 
     //*** reload particle files
 
@@ -3365,13 +3390,11 @@ void LoadUnloadMenu(int value){
       }
     }
     if(npartloaded_local>0){
-#ifdef pp_RELOAD
+
       reloading_particles = 1;
-      LoadParticleMenu(MENU_PARTICLE_ALLMESHES);
+
+      LoadParticleMenu(PARTFILE_LOADALL);
       reloading_particles = 0;
-#else
-      LoadParticleMenu(MENU_PARTICLE_ALLMESHES);
-#endif
     }
 
     //*** reload isosurface files
@@ -4040,8 +4063,6 @@ void LoadParticleMenu(int value){
       }
       if(value == PARTFILE_LOADALL){
         SetupPart(value);
-      }
-      if(value==PARTFILE_LOADALL){
         npartframes_max=GetMinPartFrames(PARTFILE_LOADALL);
       }
       else{
@@ -11600,7 +11621,8 @@ if(opengl_finalized == 0)return;
         if(part_load_state==1)strcat(menulabel, "#");
         if(part_load_state==2)strcat(menulabel, "*");
         strcat(menulabel, "Particles");
-        glutAddMenuEntry(menulabel, MENU_PARTICLE_ALLMESHES);
+
+        glutAddMenuEntry(menulabel, PARTFILE_LOADALL);
       }
       glutAddMenuEntry("-",MENU_DUMMY);
       if(partfast==1)glutAddMenuEntry("*Fast loading", MENU_PART_PARTFAST);
