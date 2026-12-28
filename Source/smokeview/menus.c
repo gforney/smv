@@ -3283,12 +3283,13 @@ void LoadUnloadMenu(int value){
     FREEMEMORY(hrr_csv_filename);
 
     //*** reload hvac file
-      if(global_scase.hvaccoll.hvacductvalsinfo!=NULL&&global_scase.hvaccoll.hvacductvalsinfo->loaded==1){
-        LoadHVACMenu(MENU_HVAC_LOAD);
-      }
+    if(global_scase.hvaccoll.hvacductvalsinfo!=NULL&&global_scase.hvaccoll.hvacductvalsinfo->loaded==1){
+      LoadHVACMenu(MENU_HVAC_LOAD);
+    }
 
     //*** reload vector slice and slice files
 
+    reloading_slice = 1;
     slicefile_labelindex_save = slicefile_labelindex;
     START_TIMER(load_time);
     SetLoadedSliceBounds(NULL, 0);
@@ -3297,6 +3298,7 @@ void LoadUnloadMenu(int value){
     GLUIHVACSliceBoundsCPP_CB(BOUND_UPDATE_COLORS);
     STOP_TIMER(load_time);
     slicefile_labelindex=slicefile_labelindex_save;
+    reloading_slice = 0;
 
     //*** reload plot3d files
 

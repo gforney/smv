@@ -2949,7 +2949,7 @@ FILE_SIZE ReadSlice(const char *file, int ifile, int time_frame, float *time_val
       }
       FREEMEMORY(sd->times);
       FREEMEMORY(sd->slicelevel);
-      fclose_m(&sd->stream);
+      if(reloading_slice==0)fclose_m(&sd->stream);
     }
 
 

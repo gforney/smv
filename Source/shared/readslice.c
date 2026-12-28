@@ -397,7 +397,6 @@ FILE_SIZE GetSliceData(slicedata *sd, const char *slicefilename, int time_frame,
   *ks2ptr += koff;
   *js2ptr += joff;
   *ntimesptr = nsteps;
-  fclose_m(&sd->stream);
   FREEMEMORY(qq);
   return file_size;
 }
