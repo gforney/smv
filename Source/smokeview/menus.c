@@ -3956,7 +3956,11 @@ void *MtLoadAllPartFiles(void *arg){
 
 void LoadAllPartFilesMT(int partnum){
   int i;
+  int file_count=0;
+  FILE_SIZE load_size=0;
+  float load_time=0.0;
 
+  START_TIMER(load_time);
   INIT_PRINT_TIMER(part_load_timer);
   ThreadInit(&partload_threads, n_partload_threads, use_partload_threads, serial_override, MtLoadAllPartFiles);
   int partnuminfo[1];
@@ -3973,6 +3977,10 @@ void LoadAllPartFilesMT(int partnum){
 
       parti = global_scase.partinfo + i;
       parti->finalize = 0;
+      if(parti->loaded==1){
+        load_size += parti->stream->nread;
+        file_count++;
+      }
     }
     for(i = global_scase.npartinfo - 1; i >= 0; i--){
       partdata *parti;
@@ -3988,7 +3996,9 @@ void LoadAllPartFilesMT(int partnum){
   else{
     FinalizePartLoad(global_scase.partinfo + partnum);
   }
+  STOP_TIMER(load_time);
   PRINT_TIMER(part_timer, "finalize particle time");
+  PrintFileLoadTimes(file_count,load_size,load_time);
 }
 
 /* ------------------ LoadParticleMenu ------------------------ */
