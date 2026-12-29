@@ -5451,7 +5451,10 @@ FILE_SIZE LoadIsoI(int value){
   }
   isoi->loading=0;
   STOP_TIMER(total_time);
-  PRINTF("Loaded %.1f MB/%.1f s\n",(float)return_filesize/1000000.,total_time);
+
+  char read_size_label[255];
+  GetFileSizeLabel(return_filesize, read_size_label);
+  PRINTF("Loaded %s, %s in %.1f s\n", isoi->file, read_size_label, total_time);
   return return_filesize;
 }
 
@@ -5506,6 +5509,7 @@ void LoadAllIsos(int iso_type){
   }
   STOP_TIMER(load_time);
   PrintFileLoadTimes("isosurface files", file_count, load_size, load_time);
+  printf("\n");
 }
 
 /* ------------------ LoadIsoMenu ------------------------ */

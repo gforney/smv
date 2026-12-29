@@ -898,7 +898,10 @@ void ReadIsoOrig(const char *file, int ifile, int flag, int *errorcode){
   PRINTF("size verts=%i tris=%i\n",(int)(ntotal_isoverts*sizeof(isovert)),(int)(ntotal_isotris*sizeof(isotri)/3));
 #endif
   STOP_TIMER(read_time);
-  PRINTF("Loaded %.1f MB/%.1f s\n",(float)read_size/1000000.,read_time);
+
+  char read_size_label[255];
+  GetFileSizeLabel(read_size, read_size_label);
+  PRINTF("Loaded %s, %s in %.1f s\n", ib->file, read_size_label, read_time);
 
   fclose(isostream);
   if(*errorcode!=0){
@@ -946,7 +949,6 @@ FILE_SIZE ReadIso(const char *file, int ifile, int flag, int *geom_frame_index, 
 
     isoi = global_scase.isoinfo+ifile;
     if(flag == UNLOAD && isoi->loaded == 0)return 0;
-    if(flag==LOAD)PRINTF("\nLoading %s(%s)\n", file,isoi->surface_label.shortlabel);
       if(isoi->geomflag==1){
         return_filesize=ReadIsoGeom(ifile,flag,geom_frame_index,errorcode);
       }
