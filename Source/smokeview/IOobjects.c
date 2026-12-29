@@ -6015,7 +6015,7 @@ void InitializeDeviceCsvData(int flag){
     plot2d_show_plots = 1;
     STOP_TIMER(total_time);
     printf("\n");
-    PrintFileLoadTimes(2,file_size, total_time);
+    PrintFileLoadTimes(NULL, 2,file_size, total_time);
     plotstate=GetPlotState(DYNAMIC_PLOTS);
     UpdateTimes();
     ForceIdle();

@@ -1845,7 +1845,6 @@ int SetupSmoke3D(smoke3ddata *smoke3di, int load_flag, int iframe_arg, int *erro
   }
 
   update_smoke3dmenulabels = 1;
-  if(iframe_arg==ALL_SMOKE_FRAMES)PRINTF("\nLoading %s(%s)\n", smoke3di->file, smoke3di->label.shortlabel);
   CheckMemory;
   smoke3di->ntimes_old = smoke3di->ntimes;
   if(GetSmoke3DSizes(smoke3di, smoke3di->file, &smoke3di->times_map, &smoke3di->times, &smoke3di->use_smokeframe,
@@ -2109,10 +2108,12 @@ FILE_SIZE ReadSmoke3D(int time_frame,int ifile_arg,int load_flag, int first_time
       GetFileSizeLabel(smoke3di->stream->nread, fileloaded_label);
     }
 
-    PRINTF("Loaded: %s/%.1f s", fileloaded_label, total_time);
+    PRINTF("Loaded %s(%s), %s in %.1f s",
+    smoke3di->stream->file, smoke3di->label.shortlabel, fileloaded_label, total_time);
     if(strcmp(filesize_label, fileloaded_label) != 0){
-      PRINTF(", File size:  %s\n", filesize_label);
+      PRINTF(", File size:  %s", filesize_label);
     }
+    PRINTF("\n");
     PrintMemoryInfo;
   }
   if(smoke3di->extinct>0.0){

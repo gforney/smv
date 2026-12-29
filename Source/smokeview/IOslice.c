@@ -3063,9 +3063,6 @@ FILE_SIZE ReadSlice(const char *file, int ifile, int time_frame, float *time_val
       *errorcode = 1;
       return 0;
     }
-    if(time_frame==ALL_FRAMES){
-      PRINTF("\nLoading %s(%s)\n", file, sd->label.shortlabel);
-    }
     START_TIMER(read_time);
     {
       int return_val;
@@ -3373,11 +3370,11 @@ FILE_SIZE ReadSlice(const char *file, int ifile, int time_frame, float *time_val
       GetFileSizeLabel(sd->stream->nread, fileloaded_label);
     }
 
-    PRINTF("Loaded: %s/%.1f s", fileloaded_label, total_time);
-    if(strcmp(filesize_label, fileloaded_label) != 0){
-      PRINTF(", File size:  %s, ", filesize_label);
-    }
-    PRINTF("\n");
+  FILE_m *pstream = sd->stream;
+  PRINTF("Loaded %s(%s), %s in %.1f s", 
+    pstream->file, sd->label.shortlabel, fileloaded_label, total_time);
+  if(pstream->nbuffer!=pstream->nread)PRINTF(", File size:  %s, ", filesize_label);
+  PRINTF("\n");
   }
   update_flipped_colorbar=1;
 

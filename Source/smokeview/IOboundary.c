@@ -1643,10 +1643,10 @@ FILE_SIZE ReadBoundaryBndf(int ifile, int load_flag, int *errorcode){
     GetFileSizeLabel(patchi->stream->nread, fileloaded_label);
   }
 
-  PRINTF("Loaded: %s/%.1f s", fileloaded_label, total_time);
-  if(strcmp(filesize_label, fileloaded_label) != 0){
-    PRINTF(", File size:  %s, ", filesize_label);
-  }
+  FILE_m *pstream = patchi->stream;
+  PRINTF("Loaded %s(%s), %s in %.1f s", 
+    pstream->file, patchi->label.shortlabel, fileloaded_label, total_time);
+  if(pstream->nbuffer!=pstream->nread)PRINTF(", File size:  %s, ", filesize_label);
   PRINTF("\n");
   update_patch_bounds = ifile;
 

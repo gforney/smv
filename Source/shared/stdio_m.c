@@ -71,6 +71,7 @@ FILE_m *fopen_m(FILE_m *stream_m_in, char *file, char *mode){
   }
   else{
     stream_m = stream_m_in;
+    m_file = stream_m->file;
   }
 
   if(strcmp(mode, "rb")==0){    // not mode rbm so use regular IO

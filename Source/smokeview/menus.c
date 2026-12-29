@@ -312,7 +312,7 @@ void LoadBoundaryMenu2(int var);
 
 /* ------------------ PrintFileLoadTimes ------------------------ */
 
-void PrintFileLoadTimes(int file_count, FILE_SIZE load_size, float load_time){
+void PrintFileLoadTimes(char *filetype, int file_count, FILE_SIZE load_size, float load_time){
   if(file_count > 1){
     float rate;
     char crate[32];
@@ -333,8 +333,11 @@ void PrintFileLoadTimes(int file_count, FILE_SIZE load_size, float load_time){
       }
     }
     char size_label[255];
-      
-    PRINTF("Loaded %s in %.2f s (%s)\n", GetFileSizeLabel(load_size, size_label), load_time, crate);
+
+    PRINTF("Total");
+    if(filetype != NULL)PRINTF("(%s)", filetype);
+    PRINTF(" %s in %.2f s (%s)\n",
+      GetFileSizeLabel(load_size, size_label), load_time, crate);
   }
 }
 
@@ -3101,7 +3104,8 @@ void ReloadAllSliceFiles(int load_flag){
   }
   STOP_TIMER(load_time);
   FREEMEMORY(reload_slicelist);
-  PrintFileLoadTimes(file_count,load_size,load_time);
+  PrintFileLoadTimes("slice files", file_count, load_size, load_time);
+  printf("\n");
   slicefile_labelindex = slicefile_labelindex_save;
 }
 
@@ -3351,7 +3355,8 @@ void LoadUnloadMenu(int value){
     }
     reloading_bf = 0;
     STOP_TIMER(load_time);
-    PrintFileLoadTimes(file_count, load_size, load_time);
+    PrintFileLoadTimes("boundary files",file_count, load_size, load_time);
+    printf("\n");
 
     //*** reload 3d smoke files
 
@@ -3373,7 +3378,9 @@ void LoadUnloadMenu(int value){
     }
     reloading_3dsmoke = 0;
     STOP_TIMER(load_time);
-    PrintFileLoadTimes(file_count, load_size, load_time);
+    PrintFileLoadTimes("3d smoke files", file_count, load_size, load_time);
+    printf("\n");
+
 
     //*** reload particle files
 
@@ -3996,7 +4003,7 @@ void LoadAllPartFilesMT(int partnum){
   }
   STOP_TIMER(load_time);
   PRINT_TIMER(part_timer, "finalize particle time");
-  PrintFileLoadTimes(file_count,load_size,load_time);
+  PrintFileLoadTimes("particle files",file_count, load_size, load_time);
 }
 
 /* ------------------ LoadParticleMenu ------------------------ */
@@ -4111,7 +4118,6 @@ void LoadParticleMenu(int value){
             }
           }
           STOP_TIMER(part_load_time);
-          printf("\n");
           if(have_particles==0)printf("***warning: particle files have no particles\n");
         }
 
@@ -4312,7 +4318,7 @@ FILE_SIZE LoadVSliceMenu2(int value){
       }
     }
     STOP_TIMER(load_time);
-    PrintFileLoadTimes(file_count,load_size,load_time);
+    PrintFileLoadTimes("slice files", file_count, load_size, load_time);
   }
   GLUTSETCURSOR(GLUT_CURSOR_LEFT_ARROW);
   return return_filesize;
@@ -4472,7 +4478,6 @@ FILE_SIZE LoadSmoke3D(int type, int frame, int *count, float *time_value){
       if(errorcode == 1)return 0;
     }
   }
-  if(verbose_output == 0)PRINTF("\n");
   *count = file_count;
   return load_size;
 }
@@ -4611,7 +4616,8 @@ void LoadSmoke3DMenu(int value){
     }
   }
   STOP_TIMER(load_time);
-  PrintFileLoadTimes(file_count, load_size, load_time);
+  PrintFileLoadTimes("3d smoke files", file_count, load_size, load_time);
+  printf("\n");
   updatemenu=1;
   GLUTPOSTREDISPLAY;
   GLUTSETCURSOR(GLUT_CURSOR_LEFT_ARROW);
@@ -4764,7 +4770,7 @@ void LoadSliceMenu(int value){
         START_TIMER(load_time);
         load_size = LoadAllSliceFiles(last_slice, submenulabel, dir, &file_count);
         STOP_TIMER(load_time);
-        PrintFileLoadTimes(file_count,load_size,load_time);
+        PrintFileLoadTimes("slice files", file_count, load_size, load_time);
         break;
       }
   }
@@ -4840,8 +4846,7 @@ void LoadMultiVSliceMenu(int value){
         if(vslicei->skip==1&&vslicei->loaded==1)UnloadVSliceMenu(mvslicei->ivslices[i]);
       }
       STOP_TIMER(load_time);
-      printf("\n");
-      PrintFileLoadTimes(file_count,load_size,load_time);
+      PrintFileLoadTimes("slice files", file_count, load_size, load_time);
     }
     script_multivslice=0;
   }
@@ -4874,8 +4879,7 @@ void LoadMultiVSliceMenu(int value){
       file_count++;
     }
     STOP_TIMER(load_time);
-    printf("\n");
-    PrintFileLoadTimes(file_count,load_size,load_time);
+     PrintFileLoadTimes("slice files", file_count, load_size, load_time);
   }
   else{
     switch(value){
@@ -4967,8 +4971,7 @@ FILE_SIZE LoadAllMSlices(int last_slice, multislicedata *mslicei){
   SetLoadedSliceBounds(mslicei->islices, mslicei->nslices);
   file_size = LoadAllMSlicesMT(last_slice, mslicei, &file_count);
   STOP_TIMER(load_time);
-  printf("\n");
-  PrintFileLoadTimes(file_count,(float)file_size,load_time);
+  PrintFileLoadTimes("slice files", file_count, (float)file_size, load_time);
   return file_size;
 }
 
@@ -5075,7 +5078,7 @@ void LoadMultiSliceMenu(int value){
     }
     UpdateTimes();
     STOP_TIMER(load_time);
-    PrintFileLoadTimes(file_count,load_size,load_time);
+    PrintFileLoadTimes("slice files", file_count, load_size, load_time);
   }
   else{
     switch(value){
@@ -5502,8 +5505,7 @@ void LoadAllIsos(int iso_type){
     }
   }
   STOP_TIMER(load_time);
-  printf("\n");
-  PrintFileLoadTimes(file_count,load_size,load_time);
+  PrintFileLoadTimes("isosurface files", file_count, load_size, load_time);
 }
 
 /* ------------------ LoadIsoMenu ------------------------ */
@@ -5621,9 +5623,6 @@ void LoadBoundaryMenu(int value){
         patchi = global_scase.patchinfo + value;
         IF_NOT_USEMESH_CONTINUE(patchi->loaded, patchi->blocknumber);
         SetLoadedPatchBounds(&value, 1);
-        if(patchi->structured == YES){
-          PRINTF("\nLoading %s(%s)\n", patchi->file, patchi->label.shortlabel);
-        }
         ReadBoundary(value, LOAD, &errorcode);
       }
     }
@@ -5687,9 +5686,6 @@ void LoadBoundaryMenu(int value){
         patchi = global_scase.patchinfo + i;
         IF_NOT_USEMESH_CONTINUE(patchi->loaded,patchi->blocknumber);
         if(InPatchList(patchj, patchi)==1){
-          if(patchi->structured == YES){
-            PRINTF("\nLoading %s(%s)\n", patchi->file, patchi->label.shortlabel);
-          }
           load_size+=ReadBoundary(i, LOAD, &errorcode);
           if(patchi->structured!=NO&&patchi->finalize==1){
             UpdateTriangles(GEOM_STATIC, GEOM_UPDATE_ALL);
@@ -5698,8 +5694,7 @@ void LoadBoundaryMenu(int value){
         }
       }
       STOP_TIMER(load_time);
-      printf("\n");
-      PrintFileLoadTimes(file_count,load_size,load_time);
+      PrintFileLoadTimes("boundary files", file_count, load_size, load_time);
     }
     force_redisplay=1;
     UpdateFrameNumber(0);
@@ -12390,7 +12385,7 @@ if(opengl_finalized == 0)return;
         glutAddMenuEntry("Trainer menus",MENU_MAIN_TRAINERTOGGLE);
       }
     }
-#ifdef _DEBUG
+#ifdef MENU_DEBUG
     PRINTF("Updated menus count: %i nmenus: %i\n", menu_count++, nmenus);
     if(updatemenu==1)PRINTF("menu updated again\n");
 #endif

@@ -650,7 +650,7 @@ EXTERNCPP void ParticleStreakShowMenu(int var);
 EXTERNCPP void PeriodicRefresh(int var);
 EXTERNCPP void Plot3DListMenu(int value);
 EXTERNCPP void Plot3DShowMenu(int value);
-EXTERNCPP void PrintFileLoadTimes(int file_count, FILE_SIZE load_size, float load_time);
+EXTERNCPP void PrintFileLoadTimes(char *filetype, int file_count, FILE_SIZE load_size, float load_time);
 EXTERNCPP void ReloadAllSliceFiles(int load_flag);
 EXTERNCPP void ReloadAllVectorSliceFiles(int load_flag);
 EXTERNCPP void ReloadMenu(int value);
