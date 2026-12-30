@@ -901,7 +901,9 @@ void ReadIsoOrig(const char *file, int ifile, int flag, int *errorcode){
 
   char read_size_label[255];
   GetFileSizeLabel(read_size, read_size_label);
-  PRINTF("Loaded %s, %s in %.1f s\n", ib->file, read_size_label, read_time);
+  PRINTF("Loaded %s/%s", ib->file, read_size_label);
+  if(show_timings == 1)PRINTF("/%.1f s", read_time);
+  PRINTF("\n");
 
   fclose(isostream);
   if(*errorcode!=0){

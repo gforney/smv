@@ -90,11 +90,12 @@ void ReadHVACData(int flag){
     GLUISetValTypeIndex(BOUND_HVACDUCT, 0);
 
     STOP_TIMER(total_time);
-    PRINTF("\nLoading %s\n", global_scase.hvaccoll.hvacductvalsinfo->file);
 
     char size_label[255];
 
-    PRINTF("Loaded %s/%.1f s\n", GetFileSizeLabel(file_size, size_label), total_time);
+    PRINTF("Loaded %s/%s", global_scase.hvaccoll.hvacductvalsinfo->file, GetFileSizeLabel(file_size, size_label));
+    if(show_timings == 1)PRINTF("/%.1f s", GetFileSizeLabel(file_size, size_label), total_time);
+    PRINTF("\n");
     global_scase.hvaccoll.hvacductvalsinfo->loaded = 1;
   }
   if(flag == BOUNDS_ONLY){

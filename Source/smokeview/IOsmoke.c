@@ -2108,8 +2108,8 @@ FILE_SIZE ReadSmoke3D(int time_frame,int ifile_arg,int load_flag, int first_time
       GetFileSizeLabel(smoke3di->stream->nread, fileloaded_label);
     }
 
-    PRINTF("Loaded %s(%s), %s in %.1f s",
-    smoke3di->stream->file, smoke3di->label.shortlabel, fileloaded_label, total_time);
+    PRINTF("Loaded %s(%s)/%s", smoke3di->stream->file, smoke3di->label.shortlabel, fileloaded_label);
+    if(show_timings == 1)PRINTF("/%.1f s", total_time);
     if(strcmp(filesize_label, fileloaded_label) != 0){
       PRINTF(", File size:  %s", filesize_label);
     }

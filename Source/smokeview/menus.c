@@ -336,8 +336,9 @@ void PrintFileLoadTimes(char *filetype, int file_count, FILE_SIZE load_size, flo
 
     PRINTF("Total");
     if(filetype != NULL)PRINTF("(%s)", filetype);
-    PRINTF(" %s in %.2f s (%s)\n",
-      GetFileSizeLabel(load_size, size_label), load_time, crate);
+    PRINTF("/%s", GetFileSizeLabel(load_size, size_label));
+    if(show_timings == 1)PRINTF("/%.2f s(%s)", load_time, crate);
+    PRINTF("\n");
   }
 }
 
@@ -5454,7 +5455,9 @@ FILE_SIZE LoadIsoI(int value){
 
   char read_size_label[255];
   GetFileSizeLabel(return_filesize, read_size_label);
-  PRINTF("Loaded %s, %s in %.1f s\n", isoi->file, read_size_label, total_time);
+  PRINTF("Loaded %s/%s", isoi->file, read_size_label);
+  if(show_timings)PRINTF("/%.1f s\n", total_time);
+  PRINTF("\n");
   return return_filesize;
 }
 

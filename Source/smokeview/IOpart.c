@@ -2080,8 +2080,8 @@ FILE_SIZE ReadPart(char *file_arg, int ifile_arg, int load_flag, int *errorcode_
 
     
   FILE_m *pstream = parti->stream;
-  PRINTF("Loaded %s, %s in %.1f s", 
-    pstream->file, fileloaded_label, load_time_local);
+  PRINTF("Loaded %s/%s", pstream->file, fileloaded_label);
+  if(show_timings == 1)PRINTF("/%.1f s", load_time_local);
   if(pstream->nbuffer!=pstream->nread)PRINTF(", File size:  %s, ", filesize_label);
   PRINTF("\n");
     update_part_bounds = 1;
