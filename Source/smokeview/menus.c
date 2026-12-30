@@ -337,7 +337,7 @@ void PrintFileLoadTimes(char *filetype, int file_count, FILE_SIZE load_size, flo
     PRINTF("Total");
     if(filetype != NULL)PRINTF("(%s)", filetype);
     PRINTF("/%s", GetFileSizeLabel(load_size, size_label));
-    if(show_timings == 1)PRINTF("/%.2f s(%s)", load_time, crate);
+    if(show_timings == 1)PRINTF("/%.2f s/%s", load_time, crate);
     PRINTF("\n");
   }
 }
