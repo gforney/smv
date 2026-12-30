@@ -3174,40 +3174,6 @@ void UnloadAllSmoke3D(int type){
   }
 }
 
-/* ------------------ FileSize2Label ------------------------ */
-
-char *FileSize2Label(char *label, FILE_SIZE bytes){
-  char vallabel[256];
-
-  if(bytes >= 0 && bytes < 1000){
-    sprintf(label, "%iB", (int)bytes);
-  }
-  else if(bytes >= 1000 && bytes < 1000000){
-    Float2String(vallabel, (float)bytes/1000.0, ncolorlabel_digits, force_fixedpoint);
-    sprintf(label, "%sKB", vallabel);
-  }
-  else if(bytes >= 1000000 && bytes < 1000000000){
-    Float2String(vallabel, (float)bytes/1000000.0, ncolorlabel_digits, force_fixedpoint);
-    sprintf(label, "%sMB", vallabel);
-  }
-  else{
-    Float2String(vallabel, (float)bytes/1000000000.0, ncolorlabel_digits, force_fixedpoint);
-    sprintf(label, "%sGB", vallabel);
-  }
-  return label;
-}
-
-/* ------------------ Plot3DSummary ------------------------ */
-
-void Plot3DSummary(char *label, int count, FILE_SIZE file_size, float timer){
-  char size_label[256], time_label[512], time_label2[256];
-
-  sprintf(label, "PLOT3D: loaded %i files, %s", count, FileSize2Label(size_label, file_size));
-  Float2String(time_label2, timer, ncolorlabel_digits, force_fixedpoint);
-  sprintf(time_label, " in %ss", time_label2);
-  strcat(label, time_label);
-}
-
 /* ------------------ LoadUnloadMenu ------------------------ */
 
 void LoadUnloadMenu(int value){
@@ -3323,12 +3289,7 @@ void LoadUnloadMenu(int value){
       }
     }
     STOP_TIMER(plot3d_timer);
-    if(file_count>0){
-      char label[256];
-
-      Plot3DSummary(label, file_count, total_plot3d_filesize, plot3d_timer);
-      printf("%s\n",label);
-    }
+    PrintFileLoadTimes("plot3d files", file_count, total_plot3d_filesize, plot3d_timer);
 
     //*** reload boundary files
 
@@ -3357,7 +3318,7 @@ void LoadUnloadMenu(int value){
     reloading_bf = 0;
     STOP_TIMER(load_time);
     PrintFileLoadTimes("boundary files",file_count, load_size, load_time);
-    printf("\n");
+    if(file_count>0)printf("\n");
 
     //*** reload 3d smoke files
 
@@ -3380,7 +3341,7 @@ void LoadUnloadMenu(int value){
     reloading_3dsmoke = 0;
     STOP_TIMER(load_time);
     PrintFileLoadTimes("3d smoke files", file_count, load_size, load_time);
-    printf("\n");
+    if(file_count>0)printf("\n");
 
 
     //*** reload particle files
@@ -5282,13 +5243,7 @@ void Plot3DListMenu(int value){
     file_count++;
   }
   STOP_TIMER(plot3d_timer);
-  if(file_count>0){
-    char label[256];
-
-    Plot3DSummary(label, file_count, total_plot3d_filesize, plot3d_timer);
-    printf("%s\n",label);
-  }
-  printf("\n");
+  PrintFileLoadTimes("plot3d files", file_count, total_plot3d_filesize, plot3d_timer);
 }
 
 /* ------------------ UpdateMenu ------------------------ */
@@ -5348,12 +5303,7 @@ void LoadPlot3dMenu(int value){
         file_count++;
       }
       STOP_TIMER(plot3d_timer);
-      if(file_count>0){
-        char label[256];
-
-        Plot3DSummary(label, file_count, total_plot3d_filesize, plot3d_timer);
-        printf("%s\n",label);
-      }
+      PrintFileLoadTimes("plot3d files", file_count, total_plot3d_filesize, plot3d_timer);
     }
   }
   else if(value==RELOAD_ALL){
@@ -5399,12 +5349,7 @@ void LoadPlot3dMenu(int value){
       }
     }
     STOP_TIMER(plot3d_timer);
-    if(file_count>0){
-      char label[256];
-
-      Plot3DSummary(label, file_count, total_plot3d_filesize, plot3d_timer);
-      printf("%s\n",label);
-    }
+    PrintFileLoadTimes("plot3d files", file_count, total_plot3d_filesize, plot3d_timer);
   }
   else if(value==UNLOAD_ALL){
     for(i=0; i<global_scase.nplot3dinfo; i++){

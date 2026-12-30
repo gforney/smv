@@ -373,7 +373,6 @@ FILE_SIZE ReadPlot3D(char *file, int ifile, int flag, int *errorcode){
   }
 
   file_size= GetFileSizeSMV(file);
-  PRINTF("\nLoading %s\n", file);
   START_TIMER(read_time);
   float qmin[6], qmax[6], *qminptr=NULL, *qmaxptr=NULL;
 
@@ -535,7 +534,8 @@ FILE_SIZE ReadPlot3D(char *file, int ifile, int flag, int *errorcode){
   }
   else{
     STRCPY(p->timelabel, "");
-  }
+  }  char size_label[256];
+  PRINTF("Loaded %s/%s\n", file, GetFileSizeLabel(file_size, size_label) );
   show_plot3dfiles = 1;
   GLUTPOSTREDISPLAY;
   return file_size;
