@@ -1229,7 +1229,7 @@ void *SortAllPartTags(void *arg){
 
 /* ------------------ GetPartData ------------------------ */
 
-void GetPartData(partdata *parti, int nf_all_arg, FILE_SIZE *file_size_arg){
+int GetPartData(partdata *parti, int nf_all_arg){
   FILE_m *stream;
   int class_index;
   int one_local, version_local, nclasses_local;
@@ -1246,9 +1246,8 @@ void GetPartData(partdata *parti, int nf_all_arg, FILE_SIZE *file_size_arg){
     fclose_m(&parti->stream);
   }
   stream = fopen_m(parti->stream, parti->reg_file, "rbm");
-  *file_size_arg = GetFileSizeSMV(parti->reg_file);
   parti->stream = stream;
-  if(stream==NULL)return;
+  if(stream==NULL)return 0;
 
   FORTREAD_m(&one_local,4,1,stream);
   if(returncode==0)goto wrapup;
@@ -1399,6 +1398,7 @@ wrapup:
   CheckMemory;
   FREEMEMORY(numtypes_local);
   FREEMEMORY(numpoints_local);
+  return 1;
 }
 
 /* ------------------ GetPartPropIndexS ------------------------ */
@@ -1980,20 +1980,21 @@ FILE_SIZE ReadPart(char *file_arg, int ifile_arg, int load_flag, int *errorcode_
   size_t lenfile_local;
   int error_local=0, nf_all_local;
   partdata *parti;
-  FILE_SIZE file_size_local;
-  float load_time_local;
+  FILE_SIZE bytes_read;
+  float load_time_local, input_time;
 
   SetTimeState();
   START_TIMER(load_time_local);
   assert(ifile_arg>=0&&ifile_arg<global_scase.npartinfo);
   parti=global_scase.partinfo+ifile_arg;
 
+  *errorcode_arg = 0;
+  parti->file_size = 0;
   FreeAllPart5Data(parti);
 
   if(load_flag==UNLOAD)parti->skipload = 1;
   if(parti->loaded==0&&load_flag==UNLOAD)return 0.0;
 
-  *errorcode_arg =0;
   parti->loaded = 0;
   parti->display=0;
 
@@ -2027,10 +2028,23 @@ FILE_SIZE ReadPart(char *file_arg, int ifile_arg, int load_flag, int *errorcode_
   have_particles = GetPartHeader(parti, &nf_all_local, NOT_FORCE, 1);
   if(have_particles==0){
     ReadPart("", ifile_arg, UNLOAD, &error_local);
-    return 0.0;
+    *errorcode_arg = 1;
+    return 0;
   }
   CheckMemory;
-  GetPartData(parti, nf_all_local, &file_size_local);
+  if(GetPartData(parti, nf_all_local)==0){
+    FreeAllPart5Data(parti);
+    FREEMEMORY(parti->times);
+    FREEMEMORY(parti->times_map);
+    FREEMEMORY(parti->filepos);
+    parti->request_load = 0;
+    *errorcode_arg = 1;
+    PRINTF("***warning: could not open particle file %s\n", parti->reg_file);
+    return 0;
+  }
+  parti->file_size = parti->stream->nbuffer;
+  bytes_read = parti->stream->nread;
+  input_time = parti->stream->time_input;
   CheckMemory;
   ThreadLock(partload_threads);
   parti->loaded = 1;
@@ -2056,18 +2070,15 @@ FILE_SIZE ReadPart(char *file_arg, int ifile_arg, int load_flag, int *errorcode_
   char filesize_label[256], fileloaded_label[256];
 
   STOP_TIMER(load_time_local);
-  GetFileSizeLabel(file_size_local, filesize_label);
-  strcpy(fileloaded_label, filesize_label);
-  if(parti->stream != NULL && file_size_local != parti->stream->nread){
-    GetFileSizeLabel(parti->stream->nread, fileloaded_label);
+  GetFileSizeLabel(bytes_read, fileloaded_label);
+  PRINTF("Loaded %s/%s", parti->reg_file, fileloaded_label);
+  if(show_timings == 1)PRINTF("/%.1f s/%.1f s", load_time_local, input_time);
+  if(parti->file_size!=bytes_read){
+    GetFileSizeLabel(parti->file_size, filesize_label);
+    PRINTF(", File size: %s", filesize_label);
   }
-
-  FILE_m *pstream = parti->stream;
-  PRINTF("Loaded %s/%s", pstream->file, fileloaded_label);
-  if(show_timings == 1)PRINTF("/%.1f s/%.1f s", load_time_local, parti->stream->time_input);
-  if(pstream->nbuffer!=pstream->nread)PRINTF(", File size:  %s, ", filesize_label);
   PRINTF("\n");
-  return file_size_local;
+  return bytes_read;
 }
 
 /* ------------------ UpdatePartMenuLabels ------------------------ */

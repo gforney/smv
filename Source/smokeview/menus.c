@@ -3841,9 +3841,10 @@ void LoadAllPartFiles(int partnum){
         file_size = ReadPart(parti->file, i, LOAD, &errorcode);
         ThreadLock(partload_threads);
         parti->loadstatus = FILE_LOADED;
-        part_load_size += file_size;
-        part_file_count++;
-        parti->file_size = file_size;
+        if(errorcode==0 && parti->loaded==1){
+          part_load_size += file_size;
+          part_file_count++;
+        }
       }
     }
     ThreadUnlock(partload_threads);
@@ -3923,10 +3924,10 @@ void *MtLoadAllPartFiles(void *arg){
 
 void LoadAllPartFilesMT(int partnum){
   int i;
-  int file_count=0;
-  FILE_SIZE load_size=0;
   float load_time=0.0;
 
+  part_load_size = 0;
+  part_file_count = 0;
   START_TIMER(load_time);
   INIT_PRINT_TIMER(part_load_timer);
   ThreadInit(&partload_threads, n_partload_threads, use_partload_threads, serial_override, MtLoadAllPartFiles);
@@ -3944,10 +3945,6 @@ void LoadAllPartFilesMT(int partnum){
 
       parti = global_scase.partinfo + i;
       parti->finalize = 0;
-      if(parti->loaded==1){
-        load_size += parti->stream->nread;
-        file_count++;
-      }
     }
     for(i = global_scase.npartinfo - 1; i >= 0; i--){
       partdata *parti;
@@ -3960,12 +3957,12 @@ void LoadAllPartFilesMT(int partnum){
       }
     }
   }
-  else{
+  else if(global_scase.partinfo[partnum].loaded==1){
     FinalizePartLoad(global_scase.partinfo + partnum);
   }
   STOP_TIMER(load_time);
   PRINT_TIMER(part_timer, "finalize particle time");
-  PrintFileLoadTimes("particle files",file_count, load_size, load_time);
+  PrintFileLoadTimes("particle files", part_file_count, part_load_size, load_time);
 }
 
 /* ------------------ LoadParticleMenu ------------------------ */
@@ -3974,8 +3971,6 @@ void LoadParticleMenu(int value){
   int errorcode,i;
 
   if(value==MENU_DUMMY)return;
-  part_load_size = 0;
-  part_file_count = 0;
   GLUTSETCURSOR(GLUT_CURSOR_WAIT);
   if(value>=0){
     char  *partfile;
