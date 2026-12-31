@@ -7,8 +7,10 @@
 
 typedef struct {
   char *file;
+  int filetype;
   FILE *stream;
   unsigned char *buffer_loc, *buffer_beg, *buffer_end;
+  float time_input, time_wrapup;
   FILE_SIZE nbuffer, nread;
 } FILE_m;
 
@@ -18,6 +20,10 @@ typedef struct {
 #ifndef FFALSE
 #define FFALSE 0
 #endif
+
+#define M_FILE   0
+#define M_BUFFER 1
+#define M_MEMMAP 2
 
 #ifndef FORTREAD_m
 #define FORTREAD_m(a,b,c,d) do { \

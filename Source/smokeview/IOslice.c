@@ -3372,7 +3372,7 @@ FILE_SIZE ReadSlice(const char *file, int ifile, int time_frame, float *time_val
 
   FILE_m *pstream = sd->stream;
   PRINTF("Loaded %s(%s)/%s", pstream->file, sd->label.shortlabel, fileloaded_label);
-  if(show_timings == 1)PRINTF("/%.1f s", total_time);
+  if(show_timings == 1)PRINTF("/%.1f s/%.1f s", total_time, sd->stream->time_input);
   if(pstream->nbuffer!=pstream->nread)PRINTF(", File size:  %s, ", filesize_label);
   PRINTF("\n");
   }

@@ -1645,7 +1645,7 @@ FILE_SIZE ReadBoundaryBndf(int ifile, int load_flag, int *errorcode){
 
   FILE_m *pstream = patchi->stream;
   PRINTF("Loaded %s(%s)/%s", pstream->file, patchi->label.shortlabel, fileloaded_label);
-  if(show_timings == 1)PRINTF("/%.1f s", total_time);
+  if(show_timings == 1)PRINTF("/%.1f s/%.1f s", total_time, patchi->stream->time_input);
   if(pstream->nbuffer!=pstream->nread)PRINTF(", File size:  %s, ", filesize_label);
   PRINTF("\n");
   update_patch_bounds = ifile;

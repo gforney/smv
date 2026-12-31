@@ -60,6 +60,8 @@ FILE_m *fopen_m(FILE_m *stream_m_in, char *file, char *mode){
       FREEMEMORY(m_file);
       return NULL;
     }
+    stream_m->filetype = M_FILE;
+    if(strcmp(mode, "rbm") == 0)stream_m->filetype = M_BUFFER;
     stream_m->buffer_loc = NULL;
     stream_m->buffer_beg = NULL;
     stream_m->buffer_end = NULL;
@@ -92,7 +94,10 @@ FILE_m *fopen_m(FILE_m *stream_m_in, char *file, char *mode){
     return NULL;
   }
 
+  START_TIMER(stream_m->time_input);
   buffer = GetFileBuffer(file, stream_m->buffer_beg , stream_m->nbuffer, &nread);
+  STOP_TIMER(stream_m->time_input);
+
   if(buffer == NULL){
     FREEMEMORY(stream_m);
     FREEMEMORY(m_file);
@@ -106,6 +111,7 @@ FILE_m *fopen_m(FILE_m *stream_m_in, char *file, char *mode){
   stream_m->nread      = nread;
   stream_m->file       = m_file;
   stream_m->stream     = NULL;
+  START_TIMER(stream_m->time_wrapup);
   return stream_m;
 }
 
@@ -227,3 +233,4 @@ void rewind_m(FILE_m *stream_m){
     rewind(stream_m->stream);
   }
 }
+ 
