@@ -1595,39 +1595,3 @@ void AdjustPart5Chops(void){
     }
   }
 }
-
-/* ------------------ PrintPartLoadSummary ------------------------ */
-
-void PrintPartLoadSummary(int option_arg,int type_arg){
-  int nsize_local;
-  int j;
-
-  nsize_local = 0;
-  for(j = 0; j<global_scase.npartinfo; j++){
-    partdata *partj;
-
-    partj = global_scase.partinfo+j;
-    if(type_arg==PART_SIZING&&partj->boundstatus==PART_BOUND_COMPUTING)nsize_local++;
-    if(type_arg==PART_LOADING&&partj->loadstatus==FILE_LOADING)nsize_local++;
-  }
-  if(option_arg==1||(nsize_local<n_partload_threads&&nsize_local>0)){
-    int isize_local;
-
-    if(type_arg==PART_LOADING)printf("loading: ");
-    isize_local = 0;
-    for(j = 0; j<global_scase.npartinfo; j++){
-      partdata *partj;
-      int doit;
-
-      partj = global_scase.partinfo+j;
-      doit = 0;
-      if(type_arg==PART_LOADING&&partj->loadstatus==FILE_LOADING)doit = 1;
-      if(doit==1){
-        printf("%s", partj->reg_file);
-        if(isize_local!=nsize_local-1)printf(", ");
-        isize_local++;
-      }
-    }
-    printf("\n");
-  }
-}

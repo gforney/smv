@@ -2022,12 +2022,6 @@ FILE_SIZE ReadPart(char *file_arg, int ifile_arg, int load_flag, int *errorcode_
     return 0.0;
   }
 
-  if(use_partload_threads==1){
-    ThreadLock(partload_threads);
-    PrintPartLoadSummary(PART_BEFORE, PART_LOADING);
-    ThreadUnlock(partload_threads);
-  }
-
   int have_particles;
 
   have_particles = GetPartHeader(parti, &nf_all_local, NOT_FORCE, 1);
@@ -2036,9 +2030,7 @@ FILE_SIZE ReadPart(char *file_arg, int ifile_arg, int load_flag, int *errorcode_
     return 0.0;
   }
   CheckMemory;
-  INIT_PRINT_TIMER(timer_getpartdata);
   GetPartData(parti, nf_all_local, &file_size_local);
-  PRINT_TIMER(timer_getpartdata, "GetPartData");
   CheckMemory;
   ThreadLock(partload_threads);
   parti->loaded = 1;
@@ -2055,37 +2047,26 @@ FILE_SIZE ReadPart(char *file_arg, int ifile_arg, int load_flag, int *errorcode_
   PrintMemoryInfo;
 
   parti->request_load = 1;
-  if(use_partload_threads==1){
-    if(global_scase.npartinfo>1){
-      ThreadLock(partload_threads);
-      PrintPartLoadSummary(PART_AFTER, PART_LOADING);
-      ThreadUnlock(partload_threads);
-    }
-  }
-  else{
+  if(use_partload_threads==0){
     if(parti->finalize == 1){
-      INIT_PRINT_TIMER(finalize_part);
       FinalizePartLoad(parti);
-      PRINT_TIMER(finalize_part, "FinalizePartLoad");
     }
-    STOP_TIMER(load_time_local);
+    update_part_bounds = 1;
+  }
+  char filesize_label[256], fileloaded_label[256];
 
-    char filesize_label[256], fileloaded_label[256];
+  STOP_TIMER(load_time_local);
+  GetFileSizeLabel(file_size_local, filesize_label);
+  strcpy(fileloaded_label, filesize_label);
+  if(parti->stream != NULL && file_size_local != parti->stream->nread){
+    GetFileSizeLabel(parti->stream->nread, fileloaded_label);
+  }
 
-    GetFileSizeLabel(file_size_local, filesize_label);
-    strcpy(fileloaded_label, filesize_label);
-    if(parti->stream != NULL && file_size_local != parti->stream->nread){
-      GetFileSizeLabel(parti->stream->nread, fileloaded_label);
-    }
-
-    
   FILE_m *pstream = parti->stream;
   PRINTF("Loaded %s/%s", pstream->file, fileloaded_label);
   if(show_timings == 1)PRINTF("/%.1f s/%.1f s", load_time_local, parti->stream->time_input);
   if(pstream->nbuffer!=pstream->nread)PRINTF(", File size:  %s, ", filesize_label);
   PRINTF("\n");
-    update_part_bounds = 1;
-  }
   return file_size_local;
 }
 
