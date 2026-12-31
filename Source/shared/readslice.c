@@ -168,6 +168,11 @@ FILE_SIZE GetSliceData(slicedata *sd, const char *slicefilename, int time_frame,
     return 0;
   }
   sd->stream = stream;
+  if(time_frame<0 && ntimes_old_arg>0 && *ntimesptr==ntimes_old_arg){
+    *qminptr = sd->valmin_slice;
+    *qmaxptr = sd->valmax_slice;
+    return 0;
+  }
 
   nsteps = 0;
   fseek_m(stream, 3*(4+30+4), SEEK_CUR);

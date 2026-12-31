@@ -126,19 +126,21 @@
 #define GLU_H <OpenGL/glu.h>
 #endif
 
+#ifdef __cplusplus
+extern "C"
+#endif
+double GetInputTime(void);
+
 #ifndef START_TIMER
-#define START_TIMER(a) do {                              \
-  clock_t start_timer_ticks = clock();                   \
-  (a) = (float)start_timer_ticks / (float)CLOCKS_PER_SEC;  \
-} while (0)
+#define START_TIMER(a) ((a) = (float)GetInputTime())
 #endif
 
 #ifndef STOP_TIMER
-#define STOP_TIMER(a) a = (float)clock()/(float)CLOCKS_PER_SEC - a
+#define STOP_TIMER(a) ((a) = (float)GetInputTime() - (a))
 #endif
 
 #ifndef CUM_TIMER
-#define CUM_TIMER(a,b) b += ((float)clock()/(float)CLOCKS_PER_SEC - a)
+#define CUM_TIMER(a,b) ((b) += (float)GetInputTime() - (a))
 #endif
 
 #ifndef INIT_PRINT_TIMER

@@ -10,7 +10,7 @@ typedef struct {
   int filetype;
   FILE *stream;
   unsigned char *buffer_loc, *buffer_beg, *buffer_end;
-  float time_input, time_wrapup;
+  float time_input;
   FILE_SIZE nbuffer, nread;
 } FILE_m;
 

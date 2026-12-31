@@ -3090,21 +3090,17 @@ FILE_SIZE ReadSlice(const char *file, int ifile, int time_frame, float *time_val
         qmin = 1.0e30;
         qmax = -1.0e30;
       }
-      if(sd->ntimes > ntimes_slice_old){
-        file_size = GetSliceData(sd, file, time_frame, &sd->is1, &sd->is2, &sd->js1, &sd->js2, &sd->ks1, &sd->ks2, &sd->idir,
-            &qmin, &qmax, sd->qslicedata, sd->times, ntimes_slice_old, &sd->ntimes,
-            tload_step, use_tload_begin, use_tload_end, global_scase.tload_begin, global_scase.tload_end
-          );
-        MakeTimesMap(sd->times, &sd->times_map, sd->ntimes);
-        sd->valmin_slice = qmin;
-        sd->valmax_slice = qmax;
+      file_size = GetSliceData(sd, file, time_frame, &sd->is1, &sd->is2, &sd->js1, &sd->js2, &sd->ks1, &sd->ks2, &sd->idir,
+          &qmin, &qmax, sd->qslicedata, sd->times, ntimes_slice_old, &sd->ntimes,
+          tload_step, use_tload_begin, use_tload_end, global_scase.tload_begin, global_scase.tload_end
+        );
+      MakeTimesMap(sd->times, &sd->times_map, sd->ntimes);
+      sd->valmin_slice = qmin;
+      sd->valmax_slice = qmax;
 
-        if(sd->have_bound_file==NO){
-          if(WriteFileBounds(sd->bound_file, qmin, qmax)==1){
-            sd->have_bound_file = YES;
-            slice_bounds_defined=0;
-          }
-        }
+      if(sd->have_bound_file==NO && WriteFileBounds(sd->bound_file, qmin, qmax)==1){
+        sd->have_bound_file = YES;
+        slice_bounds_defined=0;
       }
 #ifdef pp_MEMDEBUG
       assert(ValidPointer(sd->qslicedata, sizeof(float)*sd->nslicei*sd->nslicej*sd->nslicek*sd->ntimes));
@@ -3361,20 +3357,17 @@ FILE_SIZE ReadSlice(const char *file, int ifile, int time_frame, float *time_val
 
   STOP_TIMER(total_time);
 
-  if(time_frame==ALL_FRAMES&&load_flag != RESETBOUNDS){
+  if(time_frame==ALL_FRAMES&&load_flag != RESETBOUNDS&&sd->stream != NULL){
     char filesize_label[256], fileloaded_label[256];
 
-    GetFileSizeLabel(file_size, filesize_label);
-    strcpy(fileloaded_label, filesize_label);
-    if(sd->stream != NULL && file_size != sd->stream->nread){
-      GetFileSizeLabel(sd->stream->nread, fileloaded_label);
-    }
+    GetFileSizeLabel(sd->stream->nbuffer, filesize_label);
+    GetFileSizeLabel(sd->stream->nread, fileloaded_label);
 
-  FILE_m *pstream = sd->stream;
-  PRINTF("Loaded %s(%s)/%s", pstream->file, sd->label.shortlabel, fileloaded_label);
-  if(show_timings == 1)PRINTF("/%.1f s/%.1f s", total_time, sd->stream->time_input);
-  if(pstream->nbuffer!=pstream->nread)PRINTF(", File size:  %s, ", filesize_label);
-  PRINTF("\n");
+    FILE_m *pstream = sd->stream;
+    PRINTF("Loaded %s(%s)/%s", pstream->file, sd->label.shortlabel, fileloaded_label);
+    if(show_timings == 1)PRINTF("/%.1f s/%.1f s", total_time, sd->stream->time_input);
+    if(pstream->nbuffer!=pstream->nread)PRINTF(", File size:  %s, ", filesize_label);
+    PRINTF("\n");
   }
   update_flipped_colorbar=1;
 

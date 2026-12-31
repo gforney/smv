@@ -83,6 +83,7 @@ FILE_m *fopen_m(FILE_m *stream_m_in, char *file, char *mode){
       return NULL;
     }
     stream_m->stream = stream;
+    stream_m->time_input = 0.0;
     return stream_m;
   }
 
@@ -111,7 +112,6 @@ FILE_m *fopen_m(FILE_m *stream_m_in, char *file, char *mode){
   stream_m->nread      = nread;
   stream_m->file       = m_file;
   stream_m->stream     = NULL;
-  START_TIMER(stream_m->time_wrapup);
   return stream_m;
 }
 

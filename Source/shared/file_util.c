@@ -440,6 +440,19 @@ mtfiledata *SetMtFileInfo(char *file, unsigned char *buffer, FILE_SIZE file_offs
   return mtfileinfo;
 }
 
+/* ------------------ GetInputTime ------------------------ */
+
+double GetInputTime(void){
+#ifdef _WIN32
+  return GetTickCount64()/1000.0;
+#else
+  struct timespec now;
+
+  clock_gettime(CLOCK_MONOTONIC, &now);
+  return now.tv_sec + now.tv_nsec/1.0e9;
+#endif
+}
+
 /* ------------------ PrintTime ------------------------ */
 
 void PrintTime(const char *filepath, int line, float *timer, const char *label, int stop_flag){
