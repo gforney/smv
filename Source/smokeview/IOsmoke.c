@@ -1905,7 +1905,8 @@ int SetupSmoke3D(smoke3ddata *smoke3di, int load_flag, int iframe_arg, int *erro
   i = 0;
   for(ii = 0; ii<smoke3di->ntimes_full; ii++){
     if(smoke3di->use_smokeframe[ii]==1){
-      smoke3di->smokeframe_comp_list[i] = smoke3di->smoke_comp_all+ncomp_smoke_total_local;
+      //use FORTREAD_mv to pass a pointer to smokeframe_comp_list instead of reading data
+      //smoke3di->smokeframe_comp_list[i] = smoke3di->smoke_comp_all+ncomp_smoke_total_local;
       ncomp_smoke_total_local += smoke3di->nchars_compressed_smoke[i];
       i++;
     }
@@ -2049,7 +2050,7 @@ FILE_SIZE ReadSmoke3D(int time_frame,int ifile_arg,int load_flag, int first_time
     if(smoke3di->use_smokeframe[i]==1){
       float complevel_local;
 
-      FORTREAD_m(smoke3di->smokeframe_comp_list[iii],1,smoke3di->nchars_compressed_smoke[iii],SMOKE3DFILE);
+      FORTREAD_mv(&smoke3di->smokeframe_comp_list[iii],1,smoke3di->nchars_compressed_smoke[iii],SMOKE3DFILE);
       if(returncode==0){
         smoke3di->ntimes_full=i;
         smoke3di->ntimes=nframes_found_local;
