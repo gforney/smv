@@ -954,7 +954,6 @@ void CreatePartBoundFile(partdata *parti){
   int nparts_local, *numtypes_local = NULL, numtypes_temp_local[2];
   FILE *stream_out_local=NULL;
   float *rvals_buffer=NULL;
-  size_t rvals_capacity=0;
 
   if(parti->reg_file == NULL)return;
   stream = fopen_m(NULL, parti->reg_file, "rb");
@@ -1015,11 +1014,12 @@ void CreatePartBoundFile(partdata *parti){
         size_t nvalues = (size_t)nparts_local*numtypes_local[2*jj];
         float empty_record;
 
-        if(nvalues>rvals_capacity){
-          if(NewResizeMemory(rvals_buffer, nvalues*sizeof(*rvals_buffer))==0)goto wrapup;
-          rvals_capacity = nvalues;
+        if(nvalues>0){
+          FORTREAD_mv(&rvals_buffer, sizeof(*rvals_buffer), nvalues, stream);
         }
-        FORTREAD_m(nvalues>0 ? rvals_buffer : &empty_record, sizeof(*rvals_buffer), nvalues, stream);
+        else{
+          FORTREAD_m(&empty_record, sizeof(*rvals_buffer), nvalues, stream);
+        }
         if(returncode==0)goto wrapup;
       }
       CheckMemory;
@@ -1051,7 +1051,6 @@ wrapup:
   fclose(stream_out_local);
   CheckMemory;
   FREEMEMORY(numtypes_local);
-  FREEMEMORY(rvals_buffer);
 }
 
 /* ------------------ CreatePartSizeFile ------------------------ */
