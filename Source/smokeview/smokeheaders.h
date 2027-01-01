@@ -434,6 +434,7 @@ EXTERNCPP void ClosePartFiles(void);
 EXTERNCPP void CreatePartBoundFile(partdata *parti);
 EXTERNCPP void CreatePartSizeFile(partdata *parti);
 EXTERNCPP void DrawPartFrame(int mode);
+EXTERNCPP int CancelPartTagSort(void);
 EXTERNCPP void FinalizePartLoad(partdata *parti);
 EXTERNCPP void GeneratePartHistograms(void);
 EXTERNCPP int  GetMinPartFrames(int flag);

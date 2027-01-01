@@ -3857,6 +3857,8 @@ void SetupPart(int value){
   int i;
   int *list = NULL, nlist = 0;
 
+  // This path unloads all particle files before loading the new selection.
+  if(load_only_when_unloaded == 0)CancelPartTagSort();
   NewMemory((void **)&list, global_scase.npartinfo*sizeof(int));
   for(i = 0; i<global_scase.npartinfo; i++){
     partdata *parti;
@@ -3924,6 +3926,7 @@ void *MtLoadAllPartFiles(void *arg){
 
 void LoadAllPartFilesMT(int partnum){
   int i;
+  int cancelled = CancelPartTagSort();
   float load_time=0.0;
 
   part_load_size = 0;
@@ -3939,7 +3942,8 @@ void LoadAllPartFilesMT(int partnum){
   PRINT_TIMER(part_load_timer, "LoadAllPartFilesMT");
 
   INIT_PRINT_TIMER(part_timer);
-  if(partnum < 0){
+  // If a single load failed, rebuild interrupted tags for any retained files.
+  if(partnum < 0 || (cancelled && global_scase.partinfo[partnum].loaded == 0)){
     for(i = 0; i < global_scase.npartinfo; i++){
       partdata *parti;
 

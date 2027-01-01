@@ -1192,9 +1192,23 @@ void GeneratePartHistograms(void){
   }
 }
 
+/* ------------------ CancelPartTagSort ------------------------ */
+
+static int cancel_sorttags = 0;
+
+int CancelPartTagSort(void){
+  if(sorttags_threads == NULL)return 0;
+  ThreadLock(sorttags_threads);
+  cancel_sorttags = 1;
+  ThreadUnlock(sorttags_threads);
+  ThreadJoin(&sorttags_threads);
+  cancel_sorttags = 0;
+  return 1;
+}
+
 /* ------------------ SortPartTags ------------------------ */
 
-void SortPartTags(partdata *parti){
+static int SortPartTags(partdata *parti){
   int i;
   part5data *datacopy_local;
 
@@ -1203,10 +1217,17 @@ void SortPartTags(partdata *parti){
     int class_index;
 
     for(class_index = 0; class_index < parti->nclasses; class_index++){
+      int cancel;
+
+      ThreadLock(sorttags_threads);
+      cancel = cancel_sorttags;
+      ThreadUnlock(sorttags_threads);
+      if(cancel == 1)return 0;
       qsort(datacopy_local->sort_tags, ( size_t )datacopy_local->npoints_file, 2*sizeof(int), CompareTags);
       datacopy_local++;
     }
   }
+  return 1;
 }
 
 /* ------------------ SortAllPartTags ------------------------ */
@@ -1220,7 +1241,7 @@ void *SortAllPartTags(void *arg){
 
     parti = global_scase.partinfo + i;
     if(parti->loaded == 0)continue;
-    SortPartTags(parti);
+    if(SortPartTags(parti) == 0)break;
   }
   PRINT_TIMER(timer_sortparttags, "SortPartTags");
   sorting_tags = 0;
@@ -1990,6 +2011,8 @@ FILE_SIZE ReadPart(char *file_arg, int ifile_arg, int load_flag, int *errorcode_
 
   *errorcode_arg = 0;
   parti->file_size = 0;
+  // Standalone unloads still need sorted tags for the remaining files.
+  ThreadJoin(&sorttags_threads);
   FreeAllPart5Data(parti);
 
   if(load_flag==UNLOAD)parti->skipload = 1;
