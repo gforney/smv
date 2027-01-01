@@ -1015,7 +1015,7 @@ void CreatePartBoundFile(partdata *parti){
         float empty_record;
 
         if(nvalues>0){
-          FORTREAD_mv(&rvals_buffer, sizeof(*rvals_buffer), nvalues, stream);
+          FORTREAD_mv((void **)&rvals_buffer, sizeof(*rvals_buffer), nvalues, stream);
         }
         else{
           FORTREAD_m(&empty_record, sizeof(*rvals_buffer), nvalues, stream);

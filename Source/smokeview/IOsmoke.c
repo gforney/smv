@@ -2050,7 +2050,7 @@ FILE_SIZE ReadSmoke3D(int time_frame,int ifile_arg,int load_flag, int first_time
     if(smoke3di->use_smokeframe[i]==1){
       float complevel_local;
 
-      FORTREAD_mv(&smoke3di->smokeframe_comp_list[iii],1,smoke3di->nchars_compressed_smoke[iii],SMOKE3DFILE);
+      FORTREAD_mv((void **)&smoke3di->smokeframe_comp_list[iii],1,smoke3di->nchars_compressed_smoke[iii],SMOKE3DFILE);
       if(returncode==0){
         smoke3di->ntimes_full=i;
         smoke3di->ntimes=nframes_found_local;

@@ -8465,9 +8465,6 @@ static int trainerviewmenu=0,mainmenu=0,zoneshowmenu=0,particleshowmenu=0;
 static int showobjectsmenu=0,showdevicesmenu=0,showobjectsplotmenu=0,devicetypemenu=0,spheresegmentmenu=0,propmenu=0;
 static int showmultislicemenu=0;
 static int textureshowmenu=0;
-#ifdef _DEBUG
-static int menu_count=0;
-#endif
 
 assert(opengl_finalized == 1);
 if(opengl_finalized == 0)return;
