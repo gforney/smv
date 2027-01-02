@@ -1870,6 +1870,7 @@ void ScriptUnLoadPlot2D(scriptdata *scripti){
 
 void ScriptLoadSLCF(scriptdata *scripti){
   int i;
+  int *islices = NULL;
   int count = 0;
   int count2=0;
 
@@ -1906,30 +1907,17 @@ void ScriptLoadSLCF(scriptdata *scripti){
   }
   printf("\n");
 
-  for(i = 0; i<global_scase.slicecoll.nsliceinfo; i++){
-    slicedata *slicei;
-
-    slicei = global_scase.slicecoll.sliceinfo+i;
-    slicei->finalize = 0;
-  }
-  for(i = global_scase.slicecoll.nsliceinfo-1; i>=0; i--){
-    slicedata *slicei;
-
-    slicei = global_scase.slicecoll.sliceinfo+i;
-    if(SliceMatch(scripti, slicei)==0)continue;
-    slicei->finalize = 1;
-    break;
-  }
-
-  for(i = 0; i<global_scase.slicecoll.nsliceinfo; i++){
-    slicedata *slicei;
-
-    slicei = global_scase.slicecoll.sliceinfo+i;
-    if(SliceMatch(scripti, slicei)==0)continue;
-
-    LoadSliceMenu(i);
-    count++;
-    if(slicei->finalize==1)break;
+  if(global_scase.slicecoll.nsliceinfo>0){
+    if(NewMemory((void **)&islices, global_scase.slicecoll.nsliceinfo*sizeof(int))==0){
+      fprintf(stderr, "*** Error: unable to allocate slice index list\n");
+      return;
+    }
+    for(i = 0; i<global_scase.slicecoll.nsliceinfo; i++){
+      if(SliceMatch(scripti, global_scase.slicecoll.sliceinfo+i)==0)continue;
+      islices[count++] = i;
+    }
+    if(count>0)LoadAllMSlices(islices, count, islices[count-1], 1);
+    FREEMEMORY(islices);
   }
   if(count==0){
     fprintf(stderr, "*** Error: Slice files of type %s failed to load\n", scripti->cval);
@@ -1948,7 +1936,6 @@ void ScriptLoadSlice(scriptdata *scripti){
   for(i=0; i<global_scase.slicecoll.nmultisliceinfo; i++){
     multislicedata *mslicei;
     slicedata *slicei;
-    int j;
 
     mslicei = global_scase.slicecoll.multisliceinfo + i;
     if(mslicei->nslices<=0)continue;
@@ -1961,23 +1948,8 @@ void ScriptLoadSlice(scriptdata *scripti){
       if(slicei->idir != scripti->ival)continue;
       if(ABS(slicei->position_orig - scripti->fval) > slicei->delta_orig)continue;
     }
-    for(j=0; j<mslicei->nslices; j++){
-      slicedata *slicej;
-      int finalize_save;
-
-      slicej = global_scase.slicecoll.sliceinfo+mslicei->islices[j];
-//save finalize
-      finalize_save = slicej->finalize;
-      if(j==mslicei->nslices-1){
-        slicej->finalize = 1;
-      }
-      else{
-        slicej->finalize = 0;
-      }
-      LoadSliceMenu(mslicei->islices[j]);
-      slicej->finalize = finalize_save;
-      count++;
-    }
+    count = mslicei->nslices;
+    LoadAllMSlices(mslicei->islices, count, mslicei->islices[count-1], 1);
     break;
   }
   if(count == 0){
@@ -2355,7 +2327,7 @@ void ScriptLoadSliceM(scriptdata *scripti, int meshnum){
       if(slicei->idir != scripti->ival)continue;
       if(ABS(slicei->position_orig - scripti->fval) > slicei->delta_orig)continue;
     }
-    LoadSliceMenu(i);
+    LoadAllMSlices(&i, 1, i, 1);
   }
 }
 

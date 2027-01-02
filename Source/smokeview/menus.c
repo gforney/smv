@@ -4626,103 +4626,6 @@ FILE_SIZE LoadSlicei(int set_slicecolor, int value, int time_frame, float *time_
   return return_filesize;
 }
 
-/* ------------------ LoadAllSliceFiles ------------------------ */
-
-FILE_SIZE LoadAllSliceFiles(int last_slice, char *submenulabel, int dir, int *fcount){
-  int i, file_count=0, errorcode;
-  FILE_SIZE load_size = 0;
-
-  for(i = 0; i<global_scase.slicecoll.nsliceinfo; i++){
-    char *longlabel;
-    int set_slicecolor;
-    slicedata *slicei;
-
-    slicei = global_scase.slicecoll.sliceinfo+i;
-    longlabel = slicei->label.longlabel;
-    if(strcmp(longlabel, submenulabel)!=0)continue;
-    if(dir!=0&&dir!=slicei->idir)continue;
-    set_slicecolor = DEFER_SLICECOLOR;
-    if(i==last_slice)set_slicecolor = SET_SLICECOLOR;
-    if(slicei->slice_filetype==SLICE_GEOM){
-      load_size += ReadGeomData(slicei->patchgeom, slicei, LOAD, ALL_FRAMES, NULL, 0, &errorcode);
-    }
-    else{
-      load_size += ReadSlice(slicei->file, i, ALL_FRAMES, NULL, LOAD, set_slicecolor, &errorcode);
-    }
-    file_count++;
-  }
-  *fcount = file_count;
-  return load_size;
-}
-
-/* ------------------ LoadSliceMenu ------------------------ */
-
-void LoadSliceMenu(int value){
-  int i;
-  float load_time, load_size = 0.0;
-  int file_count=0;
-
-  SNIFF_ERRORS("LoadSliceMenu: start");
-  if(value==MENU_DUMMY)return;
-  GLUTSETCURSOR(GLUT_CURSOR_WAIT);
-  if(value>=0){
-    SetLoadedSliceBounds(&value, 1);
-    LoadSlicei(SET_SLICECOLOR,value, ALL_FRAMES, NULL);
-  }
-  else{
-    slicedata *slicei;
-    int submenutype;
-    char *submenulabel;
-    int dir;
-    int last_slice;
-    switch(value){
-      case UNLOAD_ALL:
-        UnloadAllSliceFiles(NULL);
-        UpdateTimes();
-        break;
-      case MENU_SHOWSLICE_IN_GAS:
-        GLUISliceInObstMenu2Dialog(ONLY_IN_GAS);
-        break;
-      case  MENU_SHOWSLICE_IN_GASANDSOLID:
-        GLUISliceInObstMenu2Dialog(GAS_AND_SOLID);
-        break;
-      case MENU_SHOWSLICE_IN_SOLID:
-        GLUISliceInObstMenu2Dialog(ONLY_IN_SOLID);
-        break;
-      case MENU_SLICE_SETTINGS:
-        GLUIShowBoundsDialog(DLG_SLICE);
-        break;
-      default:
-        value = -(1000 + value);
-        submenutype=value/4;
-        submenutype=global_scase.subslice_menuindex[submenutype];
-        slicei = global_scase.slicecoll.sliceinfo + submenutype;
-        submenulabel = slicei->label.longlabel;
-        dir=value%4;
-        last_slice = global_scase.slicecoll.nsliceinfo - 1;
-        for(i = global_scase.slicecoll.nsliceinfo-1; i>=0; i--){
-          char *longlabel;
-
-          slicei = global_scase.slicecoll.sliceinfo + i;
-          longlabel = slicei->label.longlabel;
-          if(strcmp(longlabel, submenulabel) != 0)continue;
-          if(dir != 0 && dir != slicei->idir)continue;
-          last_slice = i;
-          break;
-        }
-        START_TIMER(load_time);
-        load_size = LoadAllSliceFiles(last_slice, submenulabel, dir, &file_count);
-        STOP_TIMER(load_time);
-        PrintFileLoadTimes("slice files", file_count, load_size, load_time);
-        break;
-      }
-  }
-  updatemenu=1;
-  CheckMemory;
-  GLUTPOSTREDISPLAY;
-  GLUTSETCURSOR(GLUT_CURSOR_LEFT_ARROW);
-}
-
 /* ------------------ LoadMultiVSliceMenu ------------------------ */
 
 void LoadMultiVSliceMenu(int value){
@@ -4869,56 +4772,55 @@ void LoadMultiVSliceMenu(int value){
   }
 }
 
-/* ------------------ LoadAllMSlicesMT ------------------------ */
-
-FILE_SIZE LoadAllMSlicesMT(int last_slice, multislicedata *mslicei, int *fcount){
-  FILE_SIZE file_size = 0;
-  int file_count = 0;
-  int i;
-
-  file_count = 0;
-  file_size = 0;
-  for(i = 0; i < mslicei->nslices; i++){
-    slicedata *slicei;
-    int set_slicecolor;
-
-    slicei = global_scase.slicecoll.sliceinfo + mslicei->islices[i];
-    set_slicecolor = DEFER_SLICECOLOR;
-    IF_NOT_USEMESH_CONTINUE(slicei->loaded,slicei->blocknumber);
-
-    slicei->finalize = 0;
-    if(last_slice == mslicei->islices[i]){
-      slicei->finalize = 1;
-      set_slicecolor = SET_SLICECOLOR;
-    }
-    if(slicei->skipdup == 0 && last_slice != mslicei->islices[i]){
-      file_size += LoadSlicei(set_slicecolor, mslicei->islices[i], ALL_FRAMES, NULL);
-      file_count++;
-    }
-  }
-  file_size += LoadSlicei(SET_SLICECOLOR, last_slice, ALL_FRAMES, NULL);
-  file_count++;
-  *fcount = file_count;
-  return file_size;
-}
-
 /* ------------------ LoadAllMSlices ------------------------ */
 
-FILE_SIZE LoadAllMSlices(int last_slice, multislicedata *mslicei){
-  float load_time;
+FILE_SIZE LoadAllMSlices(int *islices, int nslices, int last_slice, int from_script){
   FILE_SIZE file_size = 0;
-  int file_count=0;
+  int file_count = 0;
+  float load_time;
 
+  if(nslices<=0)return 0;
+  if(from_script==1)GLUTSETCURSOR(GLUT_CURSOR_WAIT);
   START_TIMER(load_time);
+  if(from_script==0)SetLoadedSliceBounds(islices, nslices);
 
-  SetLoadedSliceBounds(mslicei->islices, mslicei->nslices);
-  file_size = LoadAllMSlicesMT(last_slice, mslicei, &file_count);
-  STOP_TIMER(load_time);
-  PrintFileLoadTimes("slice files", file_count, (float)file_size, load_time);
+  for(int i = 0; i<nslices; i++){
+    int index = islices[i];
+    slicedata *slicei = global_scase.slicecoll.sliceinfo + index;
+    int finalize_save = slicei->finalize;
+    int set_slicecolor = SET_SLICECOLOR;
+
+    if(from_script==1){
+      // Script selections are explicit and can span different quantities.
+      SetLoadedSliceBounds(islices+i, 1);
+    }
+    else{
+      IF_NOT_USEMESH_CONTINUE(slicei->loaded, slicei->blocknumber);
+      if(slicei->skipdup==1 || index==last_slice)continue;
+      set_slicecolor = DEFER_SLICECOLOR;
+    }
+    slicei->finalize = (index==last_slice);
+    file_size += LoadSlicei(set_slicecolor, index, ALL_FRAMES, NULL);
+    if(from_script==1)slicei->finalize = finalize_save;
+    file_count++;
+  }
+  if(from_script==0){
+    global_scase.slicecoll.sliceinfo[last_slice].finalize = 1;
+    file_size += LoadSlicei(SET_SLICECOLOR, last_slice, ALL_FRAMES, NULL);
+    file_count++;
+    STOP_TIMER(load_time);
+    PrintFileLoadTimes("slice files", file_count, (float)file_size, load_time);
+  }
+  else{
+    updatemenu = 1;
+    CheckMemory;
+    GLUTPOSTREDISPLAY;
+    GLUTSETCURSOR(GLUT_CURSOR_LEFT_ARROW);
+  }
   return file_size;
 }
 
-/* ------------------ LoadMultiSliceMenu2 ------------------------ */
+/* ------------------ LoadMultiSliceMenu ------------------------ */
 
 void LoadMultiSliceMenu(int value){
   int i;
@@ -4980,7 +4882,7 @@ void LoadMultiSliceMenu(int value){
       }
       PRINT_TIMER(slice_unload_timer, "unload slice time");
       if(last_slice >= 0){
-        total_size = LoadAllMSlices(last_slice, mslicei);
+        total_size = LoadAllMSlices(mslicei->islices, mslicei->nslices, last_slice, 0);
 
         if(compute_slice_file_sizes == 1){
           char size_label[255];
@@ -5033,7 +4935,11 @@ void LoadMultiSliceMenu(int value){
   else{
     switch(value){
       case UNLOAD_ALL:
-        LoadSliceMenu(UNLOAD_ALL);
+        UnloadAllSliceFiles(NULL);
+        UpdateTimes();
+        updatemenu = 1;
+        CheckMemory;
+        GLUTPOSTREDISPLAY;
         break;
       case MENU_KEEP_ALL:
         if(slicedup_option!=SLICEDUP_KEEPALL){
