@@ -465,11 +465,11 @@ void DrawQuadVectorSlice(float *v1, float *v2, float *v3, float *v4, float del, 
 FILE_SIZE ReadVSlice(int ivslice, int time_frame, float *time_value, int load_flag, int set_slicecolor, int *errorcode){
   vslicedata *vd;
   float valmin, valmax;
-  int display;
   int i;
   FILE_SIZE return_filesize=0;
   int finalize = 0;
 
+  *errorcode = 0;
   valmin = 1000000000.0;
   valmax = -valmin;
   vd = global_scase.slicecoll.vsliceinfo + ivslice;
@@ -487,7 +487,6 @@ FILE_SIZE ReadVSlice(int ivslice, int time_frame, float *time_value, int load_fl
       slicedata *u=NULL;
 
       u = global_scase.slicecoll.sliceinfo + vd->iu;
-      display=u->display;
       if(u->loaded==1){
         if(u->slice_filetype == SLICE_GEOM){
           return_filesize = ReadGeomData(u->patchgeom, u, UNLOAD, time_frame, time_value, 0, errorcode);
@@ -496,14 +495,12 @@ FILE_SIZE ReadVSlice(int ivslice, int time_frame, float *time_value, int load_fl
           return_filesize+=ReadSlice(u->file, vd->iu, time_frame,NULL,UNLOAD, DEFER_SLICECOLOR, errorcode);
         }
       }
-      u->display=display;
       u->vloaded=0;
     }
     if(vd->iv!=-1){
       slicedata *v=NULL;
 
       v = global_scase.slicecoll.sliceinfo + vd->iv;
-      display=v->display;
       if(v->loaded==1){
         if(v->slice_filetype == SLICE_GEOM){
           return_filesize = ReadGeomData(v->patchgeom, v, UNLOAD, time_frame, time_value, 0, errorcode);
@@ -512,14 +509,12 @@ FILE_SIZE ReadVSlice(int ivslice, int time_frame, float *time_value, int load_fl
           return_filesize+=ReadSlice(v->file, vd->iv, time_frame,NULL,UNLOAD, DEFER_SLICECOLOR, errorcode);
         }
       }
-      v->display=display;
       v->vloaded=0;
     }
     if(vd->iw!=-1){
       slicedata *w=NULL;
 
       w = global_scase.slicecoll.sliceinfo + vd->iw;
-      display=w->display;
       if(w->loaded==1){
         if(w->slice_filetype == SLICE_GEOM){
           return_filesize = ReadGeomData(w->patchgeom, w, UNLOAD, time_frame, time_value, 0, errorcode);
@@ -528,14 +523,12 @@ FILE_SIZE ReadVSlice(int ivslice, int time_frame, float *time_value, int load_fl
           return_filesize+=ReadSlice(w->file, vd->iw, time_frame,NULL,UNLOAD, DEFER_SLICECOLOR, errorcode);
         }
       }
-      w->display=display;
       w->vloaded=0;
     }
     if(vd->ival!=-1){
       slicedata *val=NULL;
 
       val = global_scase.slicecoll.sliceinfo + vd->ival;
-      display=val->display;
       if(val->loaded==1){
         if(val->slice_filetype == SLICE_GEOM){
           return_filesize = ReadGeomData(val->patchgeom, val, UNLOAD, time_frame, time_value, 0, errorcode);
@@ -544,7 +537,6 @@ FILE_SIZE ReadVSlice(int ivslice, int time_frame, float *time_value, int load_fl
           return_filesize+=ReadSlice(val->file, vd->ival, time_frame,NULL,UNLOAD, set_slicecolor, errorcode);
         }
       }
-      val->display=display;
       val->vloaded=0;
       CheckMemory;
     }
@@ -578,6 +570,7 @@ FILE_SIZE ReadVSlice(int ivslice, int time_frame, float *time_value, int load_fl
         return_filesize += ReadGeomData(u->patchgeom, u, LOAD, time_frame, time_value, 0, errorcode);
       }
       else{
+        u->vloaded = 1;
         return_filesize += ReadSlice(u->file, vd->iu, time_frame,time_value, load_flag, set_slicecolor, errorcode);
       }
       if(*errorcode!=0){
@@ -605,6 +598,7 @@ FILE_SIZE ReadVSlice(int ivslice, int time_frame, float *time_value, int load_fl
         return_filesize += ReadGeomData(v->patchgeom, v, LOAD, time_frame, time_value, 0, errorcode);
       }
       else{
+        v->vloaded = 1;
         return_filesize += ReadSlice(v->file, vd->iv, time_frame,time_value,load_flag, set_slicecolor, errorcode);
       }
       if(*errorcode!=0){
@@ -633,6 +627,7 @@ FILE_SIZE ReadVSlice(int ivslice, int time_frame, float *time_value, int load_fl
         return_filesize += ReadGeomData(w->patchgeom, w, LOAD, time_frame, time_value, 0, errorcode);
       }
       else{
+        w->vloaded = 1;
         return_filesize += ReadSlice(w->file, vd->iw, time_frame,time_value,load_flag, set_slicecolor, errorcode);
       }
       if(*errorcode!=0){
@@ -658,10 +653,15 @@ FILE_SIZE ReadVSlice(int ivslice, int time_frame, float *time_value, int load_fl
     finalize = vd->finalize;
     vd->val=val;
     if(scriptoutstream==NULL||script_defer_loading==0){
-      if(val->slice_filetype == SLICE_GEOM){
+      if(val==vd->u || val==vd->v || val==vd->w){
+        // The coloring slice was already read as a velocity component.
+        *errorcode = 0;
+      }
+      else if(val->slice_filetype == SLICE_GEOM){
         return_filesize += ReadGeomData(val->patchgeom, val, LOAD, time_frame, time_value, 0, errorcode);
       }
       else{
+        val->vloaded = 1;
         return_filesize += ReadSlice(val->file, vd->ival, time_frame,time_value,load_flag, set_slicecolor, errorcode);
       }
       if(*errorcode!=0){
@@ -2896,6 +2896,46 @@ void HideSlices(char *longlabel){
   }
 }
 
+/* ------------------ DetachSliceFromVectors ------------------------ */
+
+void DetachSliceFromVectors(slicedata *sd){
+  int refresh = 0;
+
+  for(int i = 0; i<global_scase.slicecoll.nvsliceinfo; i++){
+    vslicedata *vd = global_scase.slicecoll.vsliceinfo + i;
+
+    if(vd->loaded==0)continue;
+    if(vd->u!=sd && vd->v!=sd && vd->w!=sd && vd->val!=sd)continue;
+    if(vd->u==sd)vd->u = NULL;
+    if(vd->v==sd)vd->v = NULL;
+    if(vd->w==sd)vd->w = NULL;
+    if(vd->val==sd)vd->val = NULL;
+    // Missing velocity components contribute zero. The coloring slice is required.
+    if(vd->val!=NULL && (vd->u!=NULL || vd->v!=NULL || vd->w!=NULL))continue;
+
+    if(vd->u!=NULL)vd->u->vloaded = 0;
+    if(vd->v!=NULL)vd->v->vloaded = 0;
+    if(vd->w!=NULL)vd->w->vloaded = 0;
+    if(vd->val!=NULL)vd->val->vloaded = 0;
+    vd->u = vd->v = vd->w = vd->val = NULL;
+    vd->loaded = 0;
+    vd->display = 0;
+    refresh = 1;
+  }
+  if(refresh==0)return;
+
+  // Another displayed vector may still use one of the released components.
+  for(int i = 0; i<global_scase.slicecoll.nvsliceinfo; i++){
+    vslicedata *vd = global_scase.slicecoll.vsliceinfo + i;
+
+    if(vd->loaded==0 || vd->display==0)continue;
+    if(vd->u!=NULL)vd->u->vloaded = 1;
+    if(vd->v!=NULL)vd->v->vloaded = 1;
+    if(vd->w!=NULL)vd->w->vloaded = 1;
+    if(vd->val!=NULL)vd->val->vloaded = 1;
+  }
+}
+
 /* ------------------ ReadSlice ------------------------ */
 
 FILE_SIZE ReadSlice(const char *file, int ifile, int time_frame, float *time_value, int load_flag, int set_slicecolor, int *errorcode){
@@ -2907,7 +2947,6 @@ FILE_SIZE ReadSlice(const char *file, int ifile, int time_frame, float *time_val
 
   SNIFF_ERRORS("ReadSlice: start");
   SetTimeState();
-  vslicedata *vd;
   meshdata *meshi;
 
   FILE_SIZE file_size=0;
@@ -2927,15 +2966,19 @@ FILE_SIZE ReadSlice(const char *file, int ifile, int time_frame, float *time_val
   assert(slicefilenumber>=0&&slicefilenumber<global_scase.slicecoll.nsliceinfo);
   sd = global_scase.slicecoll.sliceinfo+slicefilenumber;
 
+  // Incremental reads skip one file record per retained frame.
+  if(load_flag==RELOAD && (sd->loaded==0 || sd->qslicedata==NULL || sd->times==NULL ||
+     time_frame!=ALL_FRAMES || tload_step>1 || use_tload_begin || use_tload_end || slice_average_flag)){
+    load_flag = LOAD;
+  }
   blocknumber = sd->blocknumber;
   meshi = global_scase.meshescoll.meshinfo + blocknumber;
 
   if(load_flag != RESETBOUNDS){
     CheckMemory;
-    if(sd->loaded == 0 && load_flag == UNLOAD)return 0;
     sd->display = 0;
 #ifdef pp_MEMDEBUG
-    if(sd->qslicedata != NULL){
+    if(sd->loaded==1 && sd->qslicedata != NULL){
       assert(ValidPointer(sd->qslicedata, sizeof(float)*sd->nslicetotal));
     }
 #endif
@@ -2948,6 +2991,7 @@ FILE_SIZE ReadSlice(const char *file, int ifile, int time_frame, float *time_val
         sd->qslicedata = NULL;
       }
       FREEMEMORY(sd->times);
+      FREEMEMORY(sd->times_map);
       FREEMEMORY(sd->slicelevel);
       if(reloading_slice==0)fclose_m(&sd->stream);
     }
@@ -2958,13 +3002,16 @@ FILE_SIZE ReadSlice(const char *file, int ifile, int time_frame, float *time_val
     if(load_flag == UNLOAD){
       int ii;
 
-      update_flipped_colorbar = 1;
       sd->ntimes_old = 0;
       sd->ntimes = 0;
+      // A failed first load can allocate buffers before setting loaded.
+      if(sd->loaded==0)return 0;
+      update_flipped_colorbar = 1;
       updatemenu = 1;
       sd->loaded = 0;
       sd->vloaded = 0;
       sd->display = 0;
+      DetachSliceFromVectors(sd);
       plotstate = GetPlotState(DYNAMIC_PLOTS);
       ReadVolSlice = 0;
       for(ii = 0; ii<nslice_loaded; ii++){
@@ -3003,22 +3050,6 @@ FILE_SIZE ReadSlice(const char *file, int ifile, int time_frame, float *time_val
         slicefile_labelindex = 0;
       }
 
-      int i;
-      for(i = 0; i<global_scase.slicecoll.nvsliceinfo; i++){
-        vd = global_scase.slicecoll.vsliceinfo + i;
-        if(vd->iu == ifile)vd->u = NULL;
-        if(vd->iv == ifile)vd->v = NULL;
-        if(vd->iw == ifile)vd->w = NULL;
-        if(vd->u == NULL&&vd->v == NULL&&vd->w == NULL){
-          vd->loaded = 0;
-          vd->display = 0;
-        }
-        if(vd->ival == ifile){
-          vd->val = NULL;
-          vd->loaded = 0;
-          vd->display = 0;
-        }
-      }
       if(use_set_slicecolor == 0 || set_slicecolor == SET_SLICECOLOR){
         UpdateSliceBounds();
         list_slice_index = slicefile_labelindex;
@@ -3072,8 +3103,8 @@ FILE_SIZE ReadSlice(const char *file, int ifile, int time_frame, float *time_val
       if(return_val != 0)return_val = NewResizeMemory(sd->times_map, sd->ntimes);
 
       if(return_val == 0){
-        *errorcode = 1;
         ReadSlice("", ifile, time_frame, time_value, UNLOAD, set_slicecolor, &error);
+        *errorcode = 1;
         return 0;
       }
 #ifdef pp_MEMDEBUG
@@ -3083,8 +3114,8 @@ FILE_SIZE ReadSlice(const char *file, int ifile, int time_frame, float *time_val
       ntimes_slice_old = 0;
       if(load_flag==RELOAD){
         ntimes_slice_old = sd->ntimes_old;
-        qmin = sd->globalmin_slice;
-        qmax = sd->globalmax_slice;
+        qmin = sd->valmin_slice;
+        qmax = sd->valmax_slice;
       }
       else{
         qmin = 1.0e30;
@@ -3111,6 +3142,11 @@ FILE_SIZE ReadSlice(const char *file, int ifile, int time_frame, float *time_val
     }
     STOP_TIMER(read_time);
 
+    if(sd->ntimes==0){
+      ReadSlice("", ifile, time_frame, time_value, UNLOAD, set_slicecolor, &error);
+      *errorcode = 1;
+      return 0;
+    }
     if(slice_average_flag == 1){
       int data_per_timestep;
       int ndata;
@@ -3140,7 +3176,6 @@ FILE_SIZE ReadSlice(const char *file, int ifile, int time_frame, float *time_val
 
     sd->nslicetotal = 0;
     sd->nsliceijk = 0;
-    if(sd->ntimes == 0)return 0;
 
     /* estimate the slice offset, the distance to move a slice so
     that it does not "interfere" with an adjacent block */
@@ -3351,8 +3386,21 @@ FILE_SIZE ReadSlice(const char *file, int ifile, int time_frame, float *time_val
     ForceIdle();
   }
 
-  if(cache_slice_data == 0){
-    FREEMEMORY(sd->qslicedata);
+  if(cache_slice_data==0 && sd->vloaded==0){
+    // A hidden vector can still need this slice when it is shown again.
+    int keep_data = 0;
+    for(int i = 0; i<global_scase.slicecoll.nvsliceinfo; i++){
+      vslicedata *vd = global_scase.slicecoll.vsliceinfo + i;
+
+      if(vd->loaded==0)continue;
+      if(vd->u==sd || vd->v==sd || vd->w==sd || vd->val==sd){
+        keep_data = 1;
+        break;
+      }
+    }
+    if(keep_data==0){
+      FREEMEMORY(sd->qslicedata);
+    }
   }
 
   STOP_TIMER(total_time);

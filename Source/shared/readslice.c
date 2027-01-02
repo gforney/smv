@@ -164,7 +164,8 @@ FILE_SIZE GetSliceData(slicedata *sd, const char *slicefilename, int time_frame,
 
   stream = fopen_m(sd->stream, (char *)slicefilename,"rbm");
   if(stream==NULL){
-    printf(" the slice file %s does not exist\n", slicefilename);
+    if(sd->stream==NULL)fprintf(stderr, "***error: cannot open slice file %s\n", slicefilename);
+    *ntimesptr = 0;
     return 0;
   }
   sd->stream = stream;
@@ -181,6 +182,7 @@ FILE_SIZE GetSliceData(slicedata *sd, const char *slicefilename, int time_frame,
   file_size += (FILE_SIZE)(4 + 6*4 + 4);
   if(returncode==0){
     fclose_m(&sd->stream);
+    *ntimesptr = 0;
     return file_size;
   }
 
@@ -241,14 +243,15 @@ FILE_SIZE GetSliceData(slicedata *sd, const char *slicefilename, int time_frame,
   }
   else{
     if(*ntimesptr!=ntimes_old_arg&&ntimes_old_arg>0){
-      int size;
+      FILE_SIZE framesize = 20 + 4ULL*nxsp*nysp*nzsp;
+      FILE_SIZE skip = framesize*ntimes_old_arg;
 
-      size = 0;
-      for(i = 0; i<ntimes_old_arg; i++){
-        size += 4+4+4;
-        size += 4+4*nxsp*nysp*nzsp+4;
+      if(skip>(FILE_SIZE)(stream->buffer_end-stream->buffer_loc)){
+        FREEMEMORY(qq);
+        *ntimesptr = 0;
+        return 0;
       }
-      fseek_m(stream, size, SEEK_CUR);
+      stream->buffer_loc += skip;
       nsteps = ntimes_old_arg;
     }
   }

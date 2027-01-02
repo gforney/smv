@@ -517,6 +517,7 @@ EXTERNCPP void HideSlices(char *longlabel);
 EXTERNCPP void InitSliceData(void);
 EXTERNCPP void MergeLoadedSliceHist(char *label, histogramdata **histptr);
 EXTERNCPP int  NewMultiSlice(slicedata *sdold,slicedata *sd);
+EXTERNCPP void DetachSliceFromVectors(slicedata *sd);
 EXTERNCPP FILE_SIZE ReadSlice(const char *file, int ifile, int time_frame, float *time_value, int flag, int set_slicecolor, int *errorcode);
 EXTERNCPP FILE_SIZE ReadVSlice(int ivslice, int time_frame, float *time_value, int flag, int set_slice_color, int *errorcode);
 EXTERNCPP void SetSliceColors(float smin, float smax, slicedata *sd, int flag, int *errorcode);

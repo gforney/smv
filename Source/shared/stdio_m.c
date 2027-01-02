@@ -8,38 +8,22 @@
 
 /* ------------------ GetFileBuffer ------------------------ */
 
-unsigned char *GetFileBuffer(char *file, unsigned char *buffer, FILE_SIZE nbuffer, FILE_SIZE *nread){
-  FILE_SIZE nfilesize;
-  unsigned char *newbuffer=NULL;
+static int GetFileBuffer(FILE_m *stream_m, char *file, FILE_SIZE nfilesize, FILE_SIZE *nread){
+  FILE_SIZE nbuffer = stream_m->nbuffer;
+  FILE *stream;
 
   *nread = 0;
-  if(file == NULL)return NULL;
-  nfilesize = GetFileSizeSMV(file);
-  if(nfilesize == 0)return NULL;
-  if(buffer == NULL){
-    NewMemory((void **)&newbuffer, nfilesize);
-    nbuffer = 0;
-  }
-  else{
-    if(nfilesize > nbuffer){
-      newbuffer = buffer;
-      ResizeMemory((void **)&newbuffer, nfilesize);
-    }
-    else{
-      return buffer;
-    }
-  }
-  FILE *stream = NULL;
-
+  if(nfilesize<=nbuffer)return 1;
   stream = FOPEN(file, "rb");
-  if(stream == NULL){
-    FREEMEMORY(newbuffer);
-    return NULL;
+  if(stream==NULL)return 0;
+  if((nbuffer>0 && FSEEK(stream, nbuffer, SEEK_SET)!=0) ||
+     NewResizeMemory(stream_m->buffer_beg, nfilesize)==0){
+    fclose(stream);
+    return 0;
   }
-  if(nbuffer>0)fseek(stream, nbuffer, SEEK_SET);
-  *nread = fread(newbuffer+nbuffer, (FILE_SIZE)1, (FILE_SIZE)(nfilesize-nbuffer), stream);
+  *nread = fread(stream_m->buffer_beg+nbuffer, 1, nfilesize-nbuffer, stream);
   fclose(stream);
-  return newbuffer;
+  return *nread==nfilesize-nbuffer;
 }
 
 /* ------------------ fopen_m ------------------------ */
@@ -88,23 +72,29 @@ FILE_m *fopen_m(FILE_m *stream_m_in, char *file, char *mode){
   }
 
   nbuffer = GetFileSizeSMV(file);
-
-  if(nbuffer<=0){            // file is empty so abort
-    FREEMEMORY(stream_m);
-    FREEMEMORY(m_file);
+  if(nbuffer<stream_m->nbuffer){
+    fprintf(stderr, "***error: %s decreased in size from %llu to %llu bytes. Restart Smokeview.\n",
+            file, (unsigned long long)stream_m->nbuffer, (unsigned long long)nbuffer);
+    stream_m->nread = 0;
     return NULL;
   }
 
   START_TIMER(stream_m->time_input);
-  buffer = GetFileBuffer(file, stream_m->buffer_beg , stream_m->nbuffer, &nread);
+  int ok = nbuffer>0 && GetFileBuffer(stream_m, file, nbuffer, &nread);
   STOP_TIMER(stream_m->time_input);
 
-  if(buffer == NULL){
-    FREEMEMORY(stream_m);
-    FREEMEMORY(m_file);
+  if(!ok){
+    if(stream_m_in==NULL)fclose_m(&stream_m);
+    else{
+      // A resize may have moved the buffer before a failed read.
+      stream_m->buffer_loc = stream_m->buffer_beg;
+      stream_m->buffer_end = stream_m->buffer_beg + stream_m->nbuffer;
+      stream_m->nread = 0;
+    }
     return NULL;
   }
 
+  buffer = stream_m->buffer_beg;
   stream_m->buffer_loc = buffer;
   stream_m->buffer_beg = buffer;
   stream_m->buffer_end = buffer+nbuffer;

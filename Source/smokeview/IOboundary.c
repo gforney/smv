@@ -601,12 +601,14 @@ void GetPatchSizes1(FILE_m **stream, const char *patchfilename, unsigned char *b
     *error = 1;
     return;
   }
-  *stream = fopen_m(*stream, (char *)patchfilename, "rbm");
-  if(*stream == NULL){
+  FILE_m *opened = fopen_m(*stream, (char *)patchfilename, "rbm");
+  if(opened == NULL){
+    fclose_m(stream);
     printf(" The boundary file , %s, failed to open\n", patchfilename);
     *error = 1;
     return;
   }
+  *stream = opened;
 
   // skip over long, short and unit labels (each 30 characters in length);
   *error = fseek_m(*stream, 3*(4+30+4), SEEK_SET);

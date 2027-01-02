@@ -2259,6 +2259,7 @@ FILE_SIZE ReadGeomData(patchdata *patchi, slicedata *slicei, int load_flag, int 
   FREEMEMORY(patchi->geom_times_map);
 
   if(load_flag==UNLOAD){
+    if(slicei!=NULL)DetachSliceFromVectors(slicei);
     plotstate = GetPlotState(DYNAMIC_PLOTS);
     if(patchi->boundary==1)UpdateBoundaryType();
     UpdateTimes();

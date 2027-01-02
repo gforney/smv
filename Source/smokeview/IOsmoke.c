@@ -1975,12 +1975,13 @@ FILE_SIZE ReadSmoke3D(int time_frame,int ifile_arg,int load_flag, int first_time
   else{
     SMOKE3DFILE = fopen_m(smoke3di->stream, smoke3di->file, mode);
   }
-  smoke3di->stream = SMOKE3DFILE;
   if(SMOKE3DFILE==NULL){
+    fclose_m(&smoke3di->stream);
     SetupSmoke3D(smoke3di,UNLOAD, time_frame, &error_local);
     *errorcode_arg =1;
     return 0;
   }
+  smoke3di->stream = SMOKE3DFILE;
 
   int nxyz_local[8];
 

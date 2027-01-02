@@ -2966,38 +2966,44 @@ void AboutMenu(int value){
   if(value == ABOUT_DATA_TRANSFER_TEST)MemoryTest();
 }
 
-/* ------------------ UnloadAllSliceFiles ------------------------ */
+/* ------------------ UnloadAllVSliceFiles ------------------------ */
 
-void UnloadAllSliceFiles(char *longlabel){
+void UnloadAllVSliceFiles(char *longlabel){
   int i, errorcode;
-  int len;
 
-  if(longlabel!=NULL)len = strlen(longlabel);
   for(i=0; i<global_scase.slicecoll.nvsliceinfo; i++){
     vslicedata *vslicei;
     char *label2;
-    int len2;
 
     vslicei = global_scase.slicecoll.vsliceinfo+i;
     if(vslicei->loaded==0)continue;
     if(vslicei->val==NULL)continue;
     label2 = vslicei->val->label.longlabel;
-    len2 = strlen(label2);
-    if(longlabel==NULL||strncmp(label2,longlabel,MIN(len,len2))!=0){
+    if(longlabel==NULL||strcmp(label2,longlabel)!=0){
       ReadVSlice(i,ALL_FRAMES, NULL, UNLOAD, DEFER_SLICECOLOR, &errorcode);
     }
   }
+}
+
+/* ------------------ UnloadAllSliceFiles ------------------------ */
+
+void UnloadAllSliceFiles(char *longlabel){
+  int i, errorcode;
+
   for(i=0; i<global_scase.slicecoll.nsliceinfo; i++){
     slicedata *slicei;
     char *label2;
-    int len2;
 
-    slicei = global_scase.slicecoll.sliceinfo+i;
+    slicei = global_scase.slicecoll.sliceinfo + i;
     if(slicei->loaded==0||slicei->vloaded==1)continue;
     label2 = slicei->label.longlabel;
-    len2 = strlen(label2);
-    if(longlabel==NULL||strncmp(label2, longlabel,MIN(len,len2))!=0){
-      ReadSlice("", i, ALL_FRAMES, NULL, UNLOAD, DEFER_SLICECOLOR, &errorcode);
+    if(longlabel==NULL||strcmp(label2,longlabel)!=0){
+      if(slicei->slice_filetype == SLICE_GEOM){
+        ReadGeomData(slicei->patchgeom, slicei, UNLOAD, ALL_FRAMES, NULL, 0, &errorcode);
+      }
+      else{
+        ReadSlice("", i, ALL_FRAMES, NULL, UNLOAD, DEFER_SLICECOLOR, &errorcode);
+      }
     }
   }
 }
@@ -3071,6 +3077,7 @@ void ReloadAllSliceFiles(int load_flag){
 
   if(global_scase.slicecoll.nsliceinfo == 0)return;
   NewMemory((void **)&reload_slicelist, global_scase.slicecoll.nsliceinfo*sizeof(slicedata *));
+  if(reload_slicelist==NULL)return;
   slicefile_labelindex_save = slicefile_labelindex;
 
   START_TIMER(load_time);
@@ -3093,15 +3100,19 @@ void ReloadAllSliceFiles(int load_flag){
     slicei = reload_slicelist[ii];
     if(slicei==NULL)continue;
     i = slicei-global_scase.slicecoll.sliceinfo;
+    errorcode = 0;
 
-    file_count++;
     if(slicei->slice_filetype == SLICE_GEOM){
-      load_size += ReadGeomData(slicei->patchgeom, slicei, LOAD, ALL_FRAMES, NULL, 0, &errorcode);
+      FILE_SIZE size = ReadGeomData(slicei->patchgeom, slicei, LOAD, ALL_FRAMES, NULL, 0, &errorcode);
+      if(errorcode!=0 || slicei->loaded==0)continue;
+      load_size += size;
     }
     else{
-      ReadSlice(slicei->file, i, ALL_FRAMES, NULL, LOAD, DEFER_SLICECOLOR, &errorcode);
+      ReadSlice(slicei->file, i, ALL_FRAMES, NULL, load_flag, DEFER_SLICECOLOR, &errorcode);
+      if(errorcode!=0 || slicei->stream==NULL || slicei->loaded==0)continue;
       load_size += slicei->stream->nread;
     }
+    file_count++;
   }
   STOP_TIMER(load_time);
   FREEMEMORY(reload_slicelist);
@@ -3195,21 +3206,9 @@ void LoadUnloadMenu(int value){
       LoadHVACMenu(MENU_HVAC_UNLOAD);
     }
 
-    LoadVSliceMenu2(UNLOAD_ALL);
+    UnloadAllVSliceFiles(NULL);
+    UnloadAllSliceFiles(NULL);
 
-    for(i = 0; i < global_scase.slicecoll.nsliceinfo; i++){
-      slicedata *slicei;
-
-      slicei = global_scase.slicecoll.sliceinfo + i;
-      if(slicei->loaded == 1){
-        if(slicei->slice_filetype == SLICE_GEOM){
-          ReadGeomData(slicei->patchgeom, slicei, UNLOAD, ALL_FRAMES, NULL, 0, &errorcode);
-        }
-        else{
-          ReadSlice(slicei->file, i, ALL_FRAMES, NULL, UNLOAD, DEFER_SLICECOLOR, &errorcode);
-        }
-      }
-    }
     for(i = 0; i<global_scase.nplot3dinfo; i++){
       ReadPlot3D("",i,UNLOAD,&errorcode);
     }
@@ -3240,7 +3239,7 @@ void LoadUnloadMenu(int value){
     break;
   case RELOADALL:
   case RELOAD_INCREMENTAL_ALL:
-    load_flag = LOAD;
+    load_flag = value==RELOAD_INCREMENTAL_ALL ? RELOAD : LOAD;
     char *hrr_csv_filename = CasePathHrrCsv(&global_scase);
     if(FileExistsCaseDir(&global_scase, hrr_csv_filename) == YES){
       ReadHRR(&global_scase, LOAD);
@@ -3258,7 +3257,7 @@ void LoadUnloadMenu(int value){
     slicefile_labelindex_save = slicefile_labelindex;
     START_TIMER(load_time);
     SetLoadedSliceBounds(NULL, 0);
-    ReloadAllVectorSliceFiles(load_flag);
+    ReloadAllVectorSliceFiles(LOAD);
     ReloadAllSliceFiles(load_flag);
     GLUIHVACSliceBoundsCPP_CB(BOUND_UPDATE_COLORS);
     STOP_TIMER(load_time);
@@ -3305,8 +3304,10 @@ void LoadUnloadMenu(int value){
       assert(patchi->loaded==0||patchi->loaded==1);
       if(patchi->loaded == 1){
         ReadBoundary(i, LOAD,&errorcode);
-        file_count++;
-        load_size += patchi->stream->nread;
+        if(errorcode==0 && patchi->stream!=NULL){
+          file_count++;
+          load_size += patchi->stream->nread;
+        }
       }
       if(show_boundaryfiles_interior == 1){
         ShowBoundaryMenu(SHOW_INTERIOR_WALL_MENU);
@@ -3332,10 +3333,12 @@ void LoadUnloadMenu(int value){
 
       smoke3di = global_scase.smoke3dcoll.smoke3dinfo + i;
       if(smoke3di->request_load==1){
-        file_count++;
         ReadSmoke3D(ALL_SMOKE_FRAMES, i, UNLOAD, FIRST_TIME, &errorcode);
         ReadSmoke3D(ALL_SMOKE_FRAMES, i, LOAD, FIRST_TIME, &errorcode);
-        load_size += smoke3di->stream->nread;
+        if(errorcode==0 && smoke3di->stream!=NULL){
+          file_count++;
+          load_size += smoke3di->stream->nread;
+        }
       }
     }
     reloading_3dsmoke = 0;
@@ -4314,17 +4317,7 @@ void UnloadSliceMenu(int value){
   }
   else{
     if(value==UNLOAD_ALL){
-      for(i=0; i<global_scase.slicecoll.nsliceinfo; i++){
-        slicedata *slicei;
-
-        slicei = global_scase.slicecoll.sliceinfo+i;
-        if(slicei->slice_filetype == SLICE_GEOM){
-          ReadGeomData(slicei->patchgeom, slicei, UNLOAD, ALL_FRAMES, NULL, 0, &errorcode);
-        }
-        else{
-          ReadSlice("",i, ALL_FRAMES, NULL, UNLOAD,DEFER_SLICECOLOR,&errorcode);
-        }
-      }
+      UnloadAllSliceFiles(NULL);
       for(i=0; i<global_scase.npatchinfo; i++){
         patchdata *patchi;
 
@@ -4684,17 +4677,7 @@ void LoadSliceMenu(int value){
     int last_slice;
     switch(value){
       case UNLOAD_ALL:
-        for(i=0; i<global_scase.slicecoll.nsliceinfo; i++){
-          slicei = global_scase.slicecoll.sliceinfo + i;
-          if(slicei->loaded == 1){
-            if(slicei->slice_filetype == SLICE_GEOM){
-              ReadGeomData(slicei->patchgeom, slicei, UNLOAD, ALL_FRAMES, NULL, 0, &errorcode);
-            }
-            else{
-              ReadSlice("",i, ALL_FRAMES, NULL, UNLOAD, DEFER_SLICECOLOR, &errorcode);
-            }
-          }
-        }
+        UnloadAllSliceFiles(NULL);
         UpdateTimes();
         break;
       case MENU_SHOWSLICE_IN_GAS:
@@ -4752,25 +4735,25 @@ void LoadMultiVSliceMenu(int value){
   if(value>=0){
     multivslicedata *mvslicei;
 
-    mvslicei = global_scase.slicecoll.multivsliceinfo + value;
-    if(scriptoutstream!=NULL){
-      if(mvslicei->nvslices>0){
-        slicedata *slicei;
+    vslicedata *vslice1;
+    slicedata *slice1;
 
-        slicei = global_scase.slicecoll.sliceinfo + mvslicei->ivslices[0];
-        fprintf(scriptoutstream,"LOADVSLICE\n");
-        fprintf(scriptoutstream," %s\n",slicei->label.longlabel);
-        fprintf(scriptoutstream," %i %f\n",slicei->idir,slicei->position_orig);
-        script_multivslice=1;
-      }
+    mvslicei = global_scase.slicecoll.multivsliceinfo + value;
+    if(mvslicei->nvslices<=0)return;
+    vslice1 = global_scase.slicecoll.vsliceinfo + mvslicei->ivslices[0];
+    if(vslice1->ival<0||vslice1->ival>=global_scase.slicecoll.nsliceinfo)return;
+    slice1 = global_scase.slicecoll.sliceinfo + vslice1->ival;
+    if(scriptoutstream!=NULL){
+      fprintf(scriptoutstream,"LOADVSLICE\n");
+      fprintf(scriptoutstream," %s\n",slice1->label.longlabel);
+      fprintf(scriptoutstream," %i %f\n",slice1->idir,slice1->position_orig);
+      script_multivslice=1;
     }
     if(scriptoutstream==NULL||script_defer_loading==0){
-      char *longlabel=NULL;
-      vslicedata *vslice1;
+      char *longlabel = slice1->label.longlabel;
 
-      vslice1 = global_scase.slicecoll.vsliceinfo+mvslicei->ivslices[0];
-      if(vslice1->ival>=0)longlabel = global_scase.slicecoll.sliceinfo[vslice1->ival].label.longlabel;
-      UnloadAllSliceFiles(longlabel); // unload all vector slices except for the type being loaded now
+      UnloadAllVSliceFiles(longlabel);
+      UnloadAllSliceFiles(longlabel);
       if(load_only_when_unloaded == 0){
         for(i = 0; i < mvslicei->nvslices; i++){
           UnloadVSliceMenu(mvslicei->ivslices[i]);
@@ -4962,9 +4945,15 @@ void LoadMultiSliceMenu(int value){
 
       char *longlabel;
 
+      INIT_PRINT_TIMER(slice_unload_timer);
       longlabel = global_scase.slicecoll.sliceinfo[mslicei->islices[0]].label.longlabel;
-      UnloadAllSliceFiles(longlabel); // unload all slice and vector slices not of type 'longlabel'
-      if(load_only_when_unloaded == 0){ // unload slice being loaded if it is already loaded and of the same type
+
+ // unload all slice and vector slices not of type 'longlabel'
+      UnloadAllVSliceFiles(longlabel);
+      UnloadAllSliceFiles(longlabel);
+
+      // unload slice being loaded if it is already loaded and of the same type
+      if(load_only_when_unloaded == 0){
         for(i = 0; i<mslicei->nslices; i++){
           UnloadSliceMenu(mslicei->islices[i]);
         }
@@ -4989,6 +4978,7 @@ void LoadMultiSliceMenu(int value){
           UnloadSliceMenu(mslicei->islices[i]);
         }
       }
+      PRINT_TIMER(slice_unload_timer, "unload slice time");
       if(last_slice >= 0){
         total_size = LoadAllMSlices(last_slice, mslicei);
 

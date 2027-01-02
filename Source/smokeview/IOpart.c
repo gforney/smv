@@ -1266,8 +1266,11 @@ int GetPartData(partdata *parti, int nf_all_arg){
     fclose_m(&parti->stream);
   }
   stream = fopen_m(parti->stream, parti->reg_file, "rbm");
+  if(stream==NULL){
+    fclose_m(&parti->stream);
+    return 0;
+  }
   parti->stream = stream;
-  if(stream==NULL)return 0;
 
   FORTREAD_m(&one_local,4,1,stream);
   if(returncode==0)goto wrapup;
