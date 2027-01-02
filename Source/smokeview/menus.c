@@ -4658,7 +4658,7 @@ FILE_SIZE LoadAllSliceFiles(int last_slice, char *submenulabel, int dir, int *fc
 /* ------------------ LoadSliceMenu ------------------------ */
 
 void LoadSliceMenu(int value){
-  int errorcode,i;
+  int i;
   float load_time, load_size = 0.0;
   int file_count=0;
 
